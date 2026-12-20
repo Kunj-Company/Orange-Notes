@@ -27,6 +27,10 @@ object WidgetUpdater {
             runCatching { FolderWidget().updateAll(app) }
             runCatching { NoteWidget().updateAll(app) }
             runCatching { QuickActionsWidget().updateAll(app) }
+            // capture widgets (features/capture)
+            runCatching { TodayWidget().updateAll(app) }
+            runCatching { RemindersWidget().updateAll(app) }
+            runCatching { PinnedNotesWidget().updateAll(app) }
         }
     }
 
@@ -48,6 +52,10 @@ object WidgetUpdater {
             runCatching { manager.setWidgetPreviews(FolderWidgetReceiver::class) }
             runCatching { manager.setWidgetPreviews(NoteWidgetReceiver::class) }
             runCatching { manager.setWidgetPreviews(QuickActionsWidgetReceiver::class) }
+            runCatching { manager.setWidgetPreviews(TodayWidgetReceiver::class) }
+            runCatching { manager.setWidgetPreviews(RemindersWidgetReceiver::class) }
+            runCatching { manager.setWidgetPreviews(PinnedNotesWidgetReceiver::class) }
+            runCatching { manager.setWidgetPreviews(CaptureWidgetReceiver::class) }
         }
     }
 

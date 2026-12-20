@@ -109,7 +109,7 @@ internal suspend fun loadThumbs(rows: List<WidgetNoteRow>): Map<String, Bitmap> 
 // ---------------------------------------------------------------------------------------------------------------------
 
 @Composable
-private fun WidgetCard(padding: Dp = 14.dp, onClick: Action? = null, content: @Composable () -> Unit) {
+internal fun WidgetCard(padding: Dp = 14.dp, onClick: Action? = null, content: @Composable () -> Unit) {
     Box(
         GlanceModifier.fillMaxSize().appWidgetBackground()
             .background(ImageProvider(R.drawable.widget_bg)).cornerRadius(24.dp).padding(padding)
@@ -119,7 +119,7 @@ private fun WidgetCard(padding: Dp = 14.dp, onClick: Action? = null, content: @C
 
 /** The orange round compose button (top-right of the Folder widget). */
 @Composable
-private fun ComposeButton(action: Action, size: Dp = 30.dp) {
+internal fun ComposeButton(action: Action, size: Dp = 30.dp) {
     Box(
         GlanceModifier.size(size).background(ImageProvider(R.drawable.widget_accent_circle)).cornerRadius(size / 2).clickable(action),
         contentAlignment = Alignment.Center,
@@ -129,10 +129,10 @@ private fun ComposeButton(action: Action, size: Dp = 30.dp) {
 }
 
 @Composable
-private fun Separator() = Box(GlanceModifier.fillMaxWidth().height(1.dp).background(WidgetColors.separator)) {}
+internal fun Separator() = Box(GlanceModifier.fillMaxWidth().height(1.dp).background(WidgetColors.separator)) {}
 
 @Composable
-private fun EmptyState(title: String, subtitle: String) {
+internal fun EmptyState(title: String, subtitle: String) {
     Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalAlignment = Alignment.CenterHorizontally) {
         Image(ImageProvider(R.drawable.ic_action_compose), null, colorFilter = ColorFilter.tint(WidgetColors.faint), modifier = GlanceModifier.size(24.dp))
         Spacer(GlanceModifier.height(6.dp))
@@ -325,7 +325,7 @@ internal fun NoteWidgetContent(noteId: String, state: NoteState?, size: DpSize) 
 }
 
 @Composable
-private fun NoteLine(line: WidgetLine) {
+internal fun NoteLine(line: WidgetLine) {
     val body = TextStyle(color = WidgetColors.label, fontSize = 13.sp)
     val pad = GlanceModifier.padding(start = (line.indent * 12).dp, bottom = 3.dp)
     when (line.kind) {
