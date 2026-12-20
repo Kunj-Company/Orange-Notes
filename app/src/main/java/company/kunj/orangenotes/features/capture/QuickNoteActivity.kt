@@ -95,7 +95,7 @@ class QuickNoteActivity : ComponentActivity() {
         if (!keyguard.isKeyguardLocked) { openUnlocked(); return }
         setContent {
             val settings by AppGraph.settings.flow.collectAsState(AppSettings())
-            OrangeTheme(settings.themeMode) {
+            OrangeTheme(settings.themeMode, settings.colorTheme) {
                 LockScreenComposer(
                     onCancel = { finish() },
                     onDone = { text -> save(text, settings) { finish() } },

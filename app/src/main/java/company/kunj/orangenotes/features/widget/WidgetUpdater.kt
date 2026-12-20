@@ -11,7 +11,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /** Keeps home-screen widgets, and their previews in the widget picker, in step with the notes database. */
@@ -64,6 +66,12 @@ object WidgetUpdater {
         if (!AppGraph.isInitialised) return
         val app = context.applicationContext
         observer?.cancel()
+        // Widgets follow the app's colour theme.
+        AppGraph.appScope.launch {
+            AppGraph.settings.flow.map { it.colorTheme }.distinctUntilChanged().collect { name ->
+                if (WidgetTheme.apply(name, app)) notifyChanged(app)
+            }
+        }
         observer = AppGraph.appScope.launch {
             delay(3000) // let the app finish starting before rendering previews
             publishPreviews(app)

@@ -50,7 +50,7 @@ class MainActivity : FragmentActivity() {
         val firstLaunch = savedInstanceState == null
         setContent {
             val settings by AppGraph.settings.flow.collectAsState(AppSettings())
-            OrangeTheme(settings.themeMode) {
+            OrangeTheme(settings.themeMode, settings.colorTheme) {
                 val colors = OrangeTheme.colors
                 // Light/dark status + navigation bar icons follow the in-app theme, not just the system one.
                 DisposableEffect(colors.isDark) {

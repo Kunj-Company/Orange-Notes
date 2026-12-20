@@ -39,7 +39,7 @@ class SnoozeActivity : ComponentActivity() {
         ReminderAlarms.cancelNotification(id)
         setContent {
             val settings by AppGraph.settings.flow.collectAsState(AppSettings())
-            OrangeTheme(settings.themeMode) {
+            OrangeTheme(settings.themeMode, settings.colorTheme) {
                 val c = OrangeTheme.colors
                 var visible by remember { mutableStateOf(false) }
                 var title by remember { mutableStateOf("") }

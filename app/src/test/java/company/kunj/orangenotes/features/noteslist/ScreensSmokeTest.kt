@@ -232,7 +232,7 @@ class ScreensSmokeTest {
         show { SettingsScreen(nav) }
         waitForText("Sort Notes By")
         shot("settings")
-        listOf("Theme", "Note Backgrounds", "Use Device Passcode", "Use Fingerprint or Face", "Group Notes By Date", "New Notes Start With", "Sort Checked Items", "Lines & Grids", "Auto Convert to Tag", "Math Results", "Save to Photos", "Resume Last Quick Note", "Orange Notes", "Kunj.company").forEach {
+        listOf("Themes", "Appearance", "Note Backgrounds", "Use Device Passcode", "Use Fingerprint or Face", "Group Notes By Date", "New Notes Start With", "Sort Checked Items", "Lines & Grids", "Auto Convert to Tag", "Math Results", "Save to Photos", "Resume Last Quick Note", "Orange Notes", "Kunj.company").forEach {
             rule.onNode(hasScrollAction()).performScrollToNode(hasText(it))
             rule.onNodeWithText(it).assertExists()
         }

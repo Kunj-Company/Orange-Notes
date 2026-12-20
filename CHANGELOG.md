@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-21
+
+### Added
+- **Themes**: ten colour themes — Orange, Classic, Sakura, Matcha, Ocean, Lavender, Graphite, Paper, Kunj and Midnight — plus Wallpaper (your Android 12+ wallpaper colours). Paper, Kunj and Midnight also change page and background tones. Pick one in Settings › Themes, with live previews; switching fades smoothly.
+- Widgets follow the chosen theme.
+
+### Changed
+- Settings › Appearance now holds Themes and the Automatic / Light / Dark choice; the orange highlight stays orange in every theme.
+- Release APKs are signed with the project's release key, and CI no longer produces debug builds.
+
 ## [0.3.1] - 2026-12-21
 
 ### Fixed
@@ -44,7 +54,8 @@ All notable changes to this project are documented here. The format follows
 ### Added
 - First release: folders, Smart Folders, tags, Recently Deleted; list and gallery views, pinning, swipe actions, search; rich editor with styles, highlights, lists, checklists, tables, links, note links and math results; attachments (photos, video, camera, scanner, audio, files, drawing); locked notes; share, Markdown, PDF and print export; widgets, shortcuts, Quick Settings tile and share target.
 
-[Unreleased]: https://github.com/Kunj-Company/Orange-Notes/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/Kunj-Company/Orange-Notes/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/Kunj-Company/Orange-Notes/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/Kunj-Company/Orange-Notes/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/Kunj-Company/Orange-Notes/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Kunj-Company/Orange-Notes/compare/v0.1.0...v0.2.0

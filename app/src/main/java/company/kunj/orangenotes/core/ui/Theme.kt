@@ -34,10 +34,12 @@ data class OrangeColors(
     val gray: Color, val gray3: Color,
     val glassTint: Color,
     val glassStroke: Color,
+    /** Fixed orange for the "orange" highlight, whatever the theme's accent is. */
+    val orange: Color = if (isDark) Color(0xFFFF9230) else Color(0xFFFF8D28),
 ) {
     /** Highlight hue by name from HighlightColors. */
     fun highlight(name: String?): Color = when (name) {
-        "purple" -> purple; "pink" -> pink; "mint" -> mint; "blue" -> blue; else -> accent
+        "purple" -> purple; "pink" -> pink; "mint" -> mint; "blue" -> blue; else -> orange
     }
 }
 
@@ -62,6 +64,9 @@ val DarkOrangeColors = OrangeColors(
 )
 
 val LocalOrangeColors = staticCompositionLocalOf { LightOrangeColors }
+
+/** The light variant of the current colour theme (used for "light note backgrounds" in dark mode). */
+val LocalLightThemeColors = staticCompositionLocalOf { LightOrangeColors }
 
 /** iOS Dynamic Type sizes ("Large") in sp. */
 object OrangeType {
@@ -90,12 +95,23 @@ object OrangeTheme {
 }
 
 @Composable
-fun OrangeTheme(mode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () -> Unit) {
+fun OrangeTheme(mode: ThemeMode = ThemeMode.SYSTEM, colorTheme: String = ColorTheme.ORANGE.name, content: @Composable () -> Unit) {
     val dark = when (mode) { ThemeMode.SYSTEM -> isSystemInDarkTheme(); ThemeMode.DARK -> true; ThemeMode.LIGHT -> false }
-    val c = if (dark) DarkOrangeColors else LightOrangeColors
-    val m3 = if (dark) darkColorScheme(primary = c.accent, onPrimary = c.onAccent, background = c.groupedBackground, surface = c.card, onSurface = c.label, onBackground = c.label, error = c.red, surfaceContainer = c.card, surfaceContainerHigh = Color(0xFF2C2C2E), secondary = c.accent, tertiary = c.accent)
-    else lightColorScheme(primary = c.accent, onPrimary = c.onAccent, background = c.groupedBackground, surface = c.card, onSurface = c.label, onBackground = c.label, error = c.red, surfaceContainer = c.card, surfaceContainerHigh = Color.White, secondary = c.accent, tertiary = c.accent)
-    CompositionLocalProvider(LocalOrangeColors provides c) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val theme = ColorTheme.of(colorTheme)
+    val target = androidx.compose.runtime.remember(theme, dark) { ColorThemes.palette(theme, dark, context) }
+    val light = androidx.compose.runtime.remember(theme) { ColorThemes.palette(theme, false, context) }
+    // Switching theme or light/dark morphs the main colours over a short tween instead of snapping.
+    val spec = androidx.compose.animation.core.tween<Color>(380)
+    @Composable fun anim(c: Color) = androidx.compose.animation.animateColorAsState(c, spec, label = "theme").value
+    val c = target.copy(
+        accent = anim(target.accent), onAccent = anim(target.onAccent), groupedBackground = anim(target.groupedBackground),
+        card = anim(target.card), paper = anim(target.paper), label = anim(target.label), fill = anim(target.fill),
+        glassTint = anim(target.glassTint),
+    )
+    val m3 = if (dark) darkColorScheme(primary = c.accent, onPrimary = c.onAccent, background = c.groupedBackground, surface = c.card, onSurface = c.label, onBackground = c.label, error = c.red, surfaceContainer = c.card, surfaceContainerHigh = c.fill, secondary = c.accent, tertiary = c.accent)
+    else lightColorScheme(primary = c.accent, onPrimary = c.onAccent, background = c.groupedBackground, surface = c.card, onSurface = c.label, onBackground = c.label, error = c.red, surfaceContainer = c.card, surfaceContainerHigh = c.card, secondary = c.accent, tertiary = c.accent)
+    CompositionLocalProvider(LocalOrangeColors provides c, LocalLightThemeColors provides light) {
         MaterialTheme(colorScheme = m3, content = content)
     }
 }

@@ -90,7 +90,7 @@ class VoiceNoteActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             val settings by AppGraph.settings.flow.collectAsState(AppSettings())
-            OrangeTheme(settings.themeMode) {
+            OrangeTheme(settings.themeMode, settings.colorTheme) {
                 VoiceNoteSheet(onClose = { finish() }, onSaved = ::onSaved)
             }
         }

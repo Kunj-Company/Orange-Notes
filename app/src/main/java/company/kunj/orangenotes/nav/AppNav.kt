@@ -55,6 +55,7 @@ fun AppNav(startNoteId: String? = null, startNoteAutoFocus: Boolean = false, ope
             openReminders = { nav.navigate(RemindersRoute) { launchSingleTop = true } },
             openVersionHistory = { id -> nav.navigate(VersionHistoryRoute(id)) { launchSingleTop = true } },
             openTimeline = { nav.navigate(TimelineRoute) { launchSingleTop = true } },
+            openThemes = { nav.navigate(ThemesRoute) { launchSingleTop = true } },
         ), nav, { isTablet }, panes)
     }
     NavHost(
@@ -70,6 +71,7 @@ fun AppNav(startNoteId: String? = null, startNoteAutoFocus: Boolean = false, ope
         composable<SettingsRoute> { IosScreenFrame { SettingsScreen(navigator) } }
         composable<AboutRoute> { IosScreenFrame { AboutScreen(navigator) } }
         composable<TimelineRoute> { IosScreenFrame { TimelineScreen(navigator) } }
+        composable<ThemesRoute> { IosScreenFrame { company.kunj.orangenotes.features.themes.ThemesScreen(navigator) } }
         composable<RemindersRoute> { IosScreenFrame { RemindersScreen(navigator) } }
         composable<VersionHistoryRoute> { e -> val r = e.toRoute<VersionHistoryRoute>(); IosScreenFrame { VersionHistoryScreen(r.noteId, navigator) } }
         composable<AttachmentsBrowserRoute> { IosScreenFrame { AttachmentsBrowserScreen(navigator) } }

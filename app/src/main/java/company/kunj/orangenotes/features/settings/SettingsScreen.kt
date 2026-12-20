@@ -82,7 +82,20 @@ fun SettingsScreen(nav: Navigator) = OverlayHost {
     ) {
         item(key = "appearance") {
             Group("Appearance") {
-                PickRow("Theme", L.theme(s.themeMode), dialogs, ThemeMode.entries.map { m -> MenuAction(L.theme(m), checked = s.themeMode == m) { set { it.copy(themeMode = m) } } })
+                Row(
+                    Modifier.fillMaxWidth().clickable { nav.openThemes() }.heightIn(min = 52.dp).padding(start = 16.dp, end = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Themes", style = OrangeType.body, color = c.label, modifier = Modifier.weight(1f))
+                    Box(Modifier.size(14.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c.accent))
+                    Text(
+                        company.kunj.orangenotes.core.ui.ColorTheme.of(s.colorTheme).title, style = OrangeType.body, color = c.secondaryLabel,
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
+                    Icon(androidx.compose.material.icons.Icons.Rounded.ChevronRight, null, tint = c.gray3, modifier = Modifier.size(24.dp))
+                }
+                RowSeparator()
+                PickRow("Appearance", L.theme(s.themeMode), dialogs, ThemeMode.entries.map { m -> MenuAction(L.theme(m), checked = s.themeMode == m) { set { it.copy(themeMode = m) } } })
                 RowSeparator()
                 PickRow(
                     "Note Backgrounds", L.noteBackground(s.lightNoteBackgroundInDark), dialogs,

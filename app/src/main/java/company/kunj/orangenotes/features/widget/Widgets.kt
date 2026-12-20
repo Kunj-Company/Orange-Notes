@@ -64,14 +64,14 @@ import kotlinx.coroutines.flow.map
 /** Note-paper palette for widgets: white / near-black paper, orange accents. */
 internal object WidgetColors {
     val paper = ColorProvider(day = Color.White, night = Color(0xFF1C1C1E))
-    val accent = ColorProvider(day = Color(0xFFFF8D28), night = Color(0xFFFF9230))
+    val accent get() = ColorProvider(day = WidgetTheme.accentDay, night = WidgetTheme.accentNight)
     val label = ColorProvider(day = Color.Black, night = Color.White)
     val secondary = ColorProvider(day = Color(0x993C3C43), night = Color(0x99EBEBF5))
     val separator = ColorProvider(day = Color(0x1F3C3C43), night = Color(0x33FFFFFF))
     val faint = ColorProvider(day = Color(0x4D3C3C43), night = Color(0x4DEBEBF5))
     val quoteBar = ColorProvider(day = Color(0x553C3C43), night = Color(0x55EBEBF5))
     val tile = ColorProvider(day = Color(0xFFF2F2F7), night = Color(0xFF2C2C2E))
-    val onAccent = ColorProvider(day = Color.White, night = Color.White)
+    val onAccent get() = ColorProvider(day = WidgetTheme.onAccentDay, night = WidgetTheme.onAccentNight)
 }
 
 internal object WidgetKeys {
@@ -121,7 +121,7 @@ internal fun WidgetCard(padding: Dp = 14.dp, onClick: Action? = null, content: @
 @Composable
 internal fun ComposeButton(action: Action, size: Dp = 30.dp) {
     Box(
-        GlanceModifier.size(size).background(ImageProvider(R.drawable.widget_accent_circle)).cornerRadius(size / 2).clickable(action),
+        GlanceModifier.size(size).background(ImageProvider(R.drawable.widget_accent_circle), colorFilter = ColorFilter.tint(WidgetColors.accent)).cornerRadius(size / 2).clickable(action),
         contentAlignment = Alignment.Center,
     ) {
         Image(ImageProvider(R.drawable.ic_widget_compose_white), "New note", modifier = GlanceModifier.size(size * 0.5f))
@@ -130,6 +130,19 @@ internal fun ComposeButton(action: Action, size: Dp = 30.dp) {
 
 @Composable
 internal fun Separator() = Box(GlanceModifier.fillMaxWidth().height(1.dp).background(WidgetColors.separator)) {}
+
+/** Round checklist mark: an accent disc with a tick when done, a grey ring when not. */
+@Composable
+internal fun CheckCircle(checked: Boolean, size: Dp) {
+    if (!checked) {
+        Image(ImageProvider(R.drawable.ic_widget_check_off), "To do", modifier = GlanceModifier.size(size))
+        return
+    }
+    Box(GlanceModifier.size(size), contentAlignment = Alignment.Center) {
+        Image(ImageProvider(R.drawable.ic_widget_check_disc), "Done", colorFilter = ColorFilter.tint(WidgetColors.accent), modifier = GlanceModifier.size(size))
+        Image(ImageProvider(R.drawable.ic_widget_check_tick), null, colorFilter = ColorFilter.tint(WidgetColors.onAccent), modifier = GlanceModifier.size(size))
+    }
+}
 
 @Composable
 internal fun EmptyState(title: String, subtitle: String) {
@@ -330,7 +343,7 @@ internal fun NoteLine(line: WidgetLine) {
     val pad = GlanceModifier.padding(start = (line.indent * 12).dp, bottom = 3.dp)
     when (line.kind) {
         WidgetLineKind.CHECK -> Row(pad, verticalAlignment = Alignment.CenterVertically) {
-            Image(ImageProvider(if (line.checked) R.drawable.ic_widget_check_on else R.drawable.ic_widget_check_off), if (line.checked) "Done" else "To do", modifier = GlanceModifier.size(15.dp))
+            CheckCircle(line.checked, 15.dp)
             Spacer(GlanceModifier.width(6.dp))
             Text(
                 line.text, maxLines = 1,
@@ -432,7 +445,10 @@ internal fun QuickActionsContent(size: DpSize, quickNotes: List<WidgetNoteRow>) 
 @Composable
 private fun QuickTile(a: QuickAction, context: Context, primary: Boolean, modifier: GlanceModifier, showLabel: Boolean) {
     Column(
-        modifier.background(ImageProvider(if (primary) R.drawable.widget_tile_accent_bg else R.drawable.widget_tile_bg)).cornerRadius(18.dp)
+        modifier.then(
+            if (primary) GlanceModifier.background(ImageProvider(R.drawable.widget_tile_accent_bg), colorFilter = ColorFilter.tint(WidgetColors.accent))
+            else GlanceModifier.background(ImageProvider(R.drawable.widget_tile_bg)),
+        ).cornerRadius(18.dp)
             .clickable(actionStartActivity(NoteLauncher.actionIntent(context, a.action))),
         verticalAlignment = Alignment.CenterVertically, horizontalAlignment = Alignment.CenterHorizontally,
     ) {

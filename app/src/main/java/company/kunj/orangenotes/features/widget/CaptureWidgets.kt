@@ -87,7 +87,7 @@ private fun HeaderRow(icon: Int, title: String, trailing: @Composable () -> Unit
 @Composable
 private fun RoundButton(icon: Int, description: String, action: Action, size: Dp, primary: Boolean) {
     Box(
-        GlanceModifier.size(size).background(ImageProvider(if (primary) R.drawable.widget_accent_circle else R.drawable.widget_tile_circle))
+        GlanceModifier.size(size).then(if (primary) GlanceModifier.background(ImageProvider(R.drawable.widget_accent_circle), colorFilter = ColorFilter.tint(WidgetColors.accent)) else GlanceModifier.background(ImageProvider(R.drawable.widget_tile_circle)))
             .cornerRadius(size / 2).clickable(action),
         contentAlignment = Alignment.Center,
     ) {
@@ -435,7 +435,7 @@ internal fun CaptureWidgetContent(size: DpSize) {
         else -> WidgetCard(padding = 10.dp) {
             Column(GlanceModifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(
-                    GlanceModifier.fillMaxWidth().defaultWeight().background(ImageProvider(R.drawable.widget_tile_accent_bg)).cornerRadius(18.dp).clickable(voice),
+                    GlanceModifier.fillMaxWidth().defaultWeight().background(ImageProvider(R.drawable.widget_tile_accent_bg), colorFilter = ColorFilter.tint(WidgetColors.accent)).cornerRadius(18.dp).clickable(voice),
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
