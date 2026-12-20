@@ -58,6 +58,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -111,14 +112,18 @@ import company.kunj.orangenotes.features.noteslist.ui.rememberAnchor
 import company.kunj.orangenotes.features.noteslist.ui.rememberDialogs
 import company.kunj.orangenotes.features.noteslist.ui.rememberSwipeCoordinator
 import company.kunj.orangenotes.features.security.NoteLock
+import company.kunj.orangenotes.features.tablet.ListPaneHooks
 import company.kunj.orangenotes.nav.Navigator
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Notes list for a filter (list/gallery, pinned, date groups, swipe actions, context menus, multi-select, search). */
+/**
+ * Notes list for a filter (list/gallery, pinned, date groups, swipe actions, context menus, multi-select, search).
+ * [pane] non-null = middle pane of the tablet split view (features/tablet): highlights the open note, reports the order.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun NotesListScreen(filter: NoteFilter, title: String, nav: Navigator) = OverlayHost {
+fun NotesListScreen(filter: NoteFilter, title: String, nav: Navigator, pane: ListPaneHooks? = null) = OverlayHost {
     val c = OrangeTheme.colors
     val repo = AppGraph.repo
     val scope = rememberCoroutineScope()
@@ -173,6 +178,10 @@ fun NotesListScreen(filter: NoteFilter, title: String, nav: Navigator) = Overlay
     var smartRequest by remember { mutableStateOf<SmartFolderRequest?>(null) }
     fun endSelection() { selecting = false; selected = emptySet() }
     LaunchedEffect(sections) { if (selected.isNotEmpty()) selected = selected intersect scopeIds }
+    if (pane != null) {
+        LaunchedEffect(sections, rawNotes != null) { if (rawNotes != null) pane.onNotesShown(sections.all.map { it.id }) }
+        if (pane.searchRequested) LaunchedEffect(Unit) { if (pane.consumeSearchRequest()) search.active = true }
+    }
 
     // ----- actions -----
 
@@ -314,7 +323,9 @@ fun NotesListScreen(filter: NoteFilter, title: String, nav: Navigator) = Overlay
 
     @Composable
     fun LazyItemScope.ListRow(n: NoteSummary, index: Int, count: Int) {
-        Column(Modifier.animateItem().padding(horizontal = 16.dp).clip(cardShape(index, count)).background(c.card)) {
+        val open = pane != null && !selecting && n.id == pane.selectedNoteId
+        val rowBg = if (open) c.accent.copy(alpha = if (c.isDark) 0.34f else 0.22f).compositeOver(c.card) else c.card
+        Column(Modifier.animateItem().padding(horizontal = 16.dp).clip(cardShape(index, count)).background(rowBg)) {
             val leading = if (isDeleted) emptyList() else listOf(
                 SwipeAction(Icons.Outlined.PushPin, if (n.pinned) "Unpin" else "Pin", c.accent) { actions.setPinned(listOf(n.id), !n.pinned) },
             )
@@ -326,7 +337,7 @@ fun NotesListScreen(filter: NoteFilter, title: String, nav: Navigator) = Overlay
                 SwipeAction(Icons.Outlined.Folder, "Move", c.purple) { requestMove(listOf(n)) },
                 SwipeAction(Icons.Outlined.Delete, "Delete", c.red) { deleteNotes(listOf(n)) },
             )
-            SwipeRow(n.id, swipes, c.card, leading = leading, trailing = trailing, enabled = !selecting) {
+            SwipeRow(n.id, swipes, rowBg, leading = leading, trailing = trailing, enabled = !selecting) {
                 NoteRowContent(
                     n, AnnotatedString(n.displayTitle()), rowDate(n), AnnotatedString(n.displaySnippet()),
                     modifier = Modifier.combinedClickable(onClick = { onNoteClick(n) }, onLongClick = { onNoteLongClick(n) }),
@@ -396,7 +407,7 @@ fun NotesListScreen(filter: NoteFilter, title: String, nav: Navigator) = Overlay
         searchContent = { padding ->
             SearchContent(search, padding, actions, unlocked, scopeName = screenTitle.takeIf { filter !is NoteFilter.All }, scopeIds = scopeIds.takeIf { filter !is NoteFilter.All })
         },
-        topLeft = { BackButton { if (selecting) endSelection() else nav.back() } },
+        topLeft = { if (pane != null && !selecting) pane.topLeft?.invoke() else BackButton { if (selecting) endSelection() else nav.back() } },
         topRight = {
             if (selecting) GlassIconButton(Icons.Rounded.Check, "Done", ::endSelection, filled = true)
             else GlassIconButton(Icons.Rounded.MoreHoriz, "Folder Actions", { swipes.closeAll(); dialogs.menu = MenuSpec(folderMenu(), moreAnchor.value) }, Modifier.menuAnchor(moreAnchor))

@@ -239,6 +239,8 @@ private fun ShareSheet(content: SharedContent, onCancel: () -> Unit, onSaved: (B
                             maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                         )
                     }
+                    // Web clipper (features/capture): only for a single shared link.
+                    if (content.items.isEmpty()) company.kunj.orangenotes.features.capture.ClipPageOption(content.text, comment, onClipped = onCancel)
                     // Destination
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.card)) {
                         Row(

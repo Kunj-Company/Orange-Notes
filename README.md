@@ -32,14 +32,17 @@
 - **Attachments**: photos and videos, camera, document scanner, audio recording with on-device transcription, any file, scan text, and a drawing canvas (pen, marker, pencil, eraser, lasso, ruler) built on `androidx.ink`.
 - **Locked notes**: biometrics, device credential or a custom password; content encrypted with an Android Keystore AES-256-GCM key.
 - **Backup and export**: whole-app backup to one `.zip` (Add or Replace on import; locked notes encrypted with a backup password), Markdown, PDF, print and Copy as Markdown.
-- **Home screen**: Folder, Note and Quick Note widgets with live previews, launcher shortcuts, Quick Settings tile, share target and a "Add to Orange Notes" text action.
+- **Home screen**: Folder, Note, Quick Note, Today, Reminders, Pinned Notes and Capture widgets with live previews, launcher shortcuts, Quick Settings tile, share target and a "Add to Orange Notes" text action.
+- **Memory tools**: a Reminders tab with natural-language entry and reminders found in your notes, version history with a "Show Changes" view, a timeline of everything by day, automatic backlinks (`[[Title]]`, mentions) and related notes.
+- **Capture**: Daily Notes, Voice Notes with on-device transcription, searchable text in photos and scans, a web clipper, and a Quick Note from the lock screen.
+- **Tablets**: an iPad-style split view with sidebar, list and note panes on tablets and unfolded foldables.
 - **Motion**: spring-based navigation tuned for 120 Hz screens, a cascading back gesture with predictive back, and Liquid Glass-style controls in light and dark.
 
 <p align="center"><img src="docs/assets/widgets.png" alt="Folder, note and quick note widgets"></p>
 
 ## Privacy
 
-Orange Notes has no accounts, analytics, ads or cloud services. Notes and attachments stay in the app's private storage; transcription and text recognition run on the device; nothing is sent to AI services. See the [privacy policy](https://kunj-company.github.io/Orange-Notes/privacy.html).
+Orange Notes has no accounts, analytics, ads or cloud services. Notes and attachments stay in the app's private storage. Transcription, text recognition, reminder detection, backlinks and related notes all run on the device; nothing is sent to AI services. The only network request the app makes is fetching a page you share to the web clipper. See the [privacy policy](https://kunj-company.github.io/Orange-Notes/privacy.html).
 
 ## Install
 
@@ -65,7 +68,8 @@ app/src/main/java/company/kunj/orangenotes/
   core/        data model, Room database, repository, theme and glass UI kit
   nav/         routes and navigation (iOS-style transitions)
   features/    folders, noteslist, editor, attachments, export, security,
-               backup, widget, integration, settings, about
+               backup, widget, integration, settings, about, tablet,
+               reminders, versions, timeline, connections, capture, home
 ```
 
 Read [ARCHITECTURE.md](ARCHITECTURE.md) before making larger changes. Research notes that guided the design live in [docs/research](docs/research).

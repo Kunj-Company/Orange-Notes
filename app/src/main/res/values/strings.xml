@@ -17,4 +17,21 @@
     <string name="widget_quick_description">Start a Quick Note, a checklist, a photo or a scan.</string>
     <string name="tile_quick_note">Quick Note</string>
     <string name="process_text_label">Add to Orange Notes</string>
+    <!-- capture (features/capture): widgets, shortcuts, voice note, lock-screen quick note -->
+    <string name="widget_today_label">Today</string>
+    <string name="widget_today_description">Today\'s date and your daily note.</string>
+    <string name="widget_reminders_label">Reminders</string>
+    <string name="widget_reminders_description">Overdue, today\'s and upcoming reminders. Tap a circle to complete one.</string>
+    <string name="widget_pinned_label">Pinned Notes</string>
+    <string name="widget_pinned_description">Your pinned notes, one tap away.</string>
+    <string name="widget_capture_label">Capture</string>
+    <string name="widget_capture_description">Record a voice note, start a Quick Note or take a photo.</string>
+    <string name="shortcut_voice_short">Voice Note</string>
+    <string name="shortcut_voice_long">New Voice Note</string>
+    <string name="shortcut_today_short">Today</string>
+    <string name="shortcut_today_long">Today\'s Note</string>
+    <string name="shortcut_quick_short">Quick Note</string>
+    <string name="shortcut_quick_long">Quick Note</string>
+    <string name="voice_note_label">Voice Note</string>
+    <string name="lock_screen_note_label">Quick Note</string>
 </resources>

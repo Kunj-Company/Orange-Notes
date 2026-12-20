@@ -112,4 +112,28 @@ class BackupTest {
         assertTrue(err is BackupManager.WrongPasswordException)
         assertEquals(before, AppGraph.db.notes().all().size)
     }
+
+    @Test fun remindersRoundTripWithReplaceAndMerge() = runBlocking {
+        val store = company.kunj.orangenotes.features.reminders.ReminderStore
+        val dao = AppGraph.db.reminders()
+        val linked = store.create("Call Ravi", noteId = photoNoteId, dueAt = System.currentTimeMillis() + 3_600_000L)
+        val plain = store.create("Buy milk")
+        val gone = store.create("Deleted one"); store.delete(gone.id)
+        val res = export("pw")
+        assertEquals(2, res.reminders)
+        assertEquals(2, BackupManager.inspect(backup).reminders)
+
+        // REPLACE: everything comes back, deleted ones stay out, note links survive.
+        val imp = BackupManager.import(backup, BackupManager.ImportMode.REPLACE, "pw".toCharArray())
+        assertEquals(2, imp.reminders)
+        assertEquals(setOf("Call Ravi", "Buy milk"), dao.all().map { it.title }.toSet())
+        assertEquals(photoNoteId, dao.get(linked.id)!!.noteId)
+        assertTrue(dao.get(gone.id) == null)
+
+        // MERGE: a reminder edited after the backup keeps the newer copy.
+        dao.upsert(dao.get(plain.id)!!.copy(title = "Buy oat milk", updatedAt = System.currentTimeMillis() + 10_000))
+        val merged = BackupManager.import(backup, BackupManager.ImportMode.MERGE, "pw".toCharArray())
+        assertEquals(0, merged.reminders)
+        assertEquals("Buy oat milk", dao.get(plain.id)!!.title)
+    }
 }

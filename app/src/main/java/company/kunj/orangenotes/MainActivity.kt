@@ -39,6 +39,7 @@ import company.kunj.orangenotes.nav.AppNav
 class MainActivity : FragmentActivity() {
     private var startNoteId by mutableStateOf<String?>(null)
     private var startAutoFocus by mutableStateOf(false)
+    private var openReminders by mutableStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -76,7 +77,7 @@ class MainActivity : FragmentActivity() {
                                         translationY = (1f - v) * lift
                                     }
                                 },
-                        ) { AppNav(startNoteId, startAutoFocus) }
+                        ) { AppNav(startNoteId, startAutoFocus, openReminders) }
                     }
                 }
             }
@@ -120,6 +121,10 @@ class MainActivity : FragmentActivity() {
     private fun readIntent(i: Intent?) {
         startNoteId = i?.getStringExtra(EXTRA_NOTE_ID)
         startAutoFocus = i?.getBooleanExtra(EXTRA_AUTO_FOCUS, false) ?: false
+        if (i?.getBooleanExtra(company.kunj.orangenotes.features.reminders.ReminderAlarms.EXTRA_OPEN_REMINDERS, false) == true) {
+            openReminders++ // a new value each time, so the same request can open Reminders again
+            i.removeExtra(company.kunj.orangenotes.features.reminders.ReminderAlarms.EXTRA_OPEN_REMINDERS)
+        }
         NoteLauncher.postPendingAttachmentAction(startNoteId.orEmpty(), i?.getStringExtra(EXTRA_ATTACHMENT_ACTION))
         i?.removeExtra(EXTRA_ATTACHMENT_ACTION) // one-shot: do not replay after a configuration change
     }

@@ -11,7 +11,9 @@ core/model/Document.kt      NoteDocument = list of Block (TextBlock | TableBlock
                             inline Span formatting, DocumentText.derive (title, snippet, tags, counts)
 core/data/Entities.kt       Room entities (notes, folders, attachments), NoteSummary, SmartFilter
 core/data/Database.kt       DAOs and OrangeDatabase (schemas exported to app/schemas)
-core/data/NotesRepository   the data API every feature uses (AppGraph.repo)
+core/data/MemoryEntities.kt reminders, note_versions and note_links tables with their DAOs
+core/data/NotesRepository   the data API every feature uses (AppGraph.repo); NoteChangeListener hooks
+                            (beforeSave / afterSave / beforeDeletePermanently) let features follow edits
 core/data/Settings.kt       AppSettings + SettingsStore (DataStore, one JSON blob; add fields with defaults)
 core/AppGraph.kt            manual dependency container, initialised in OrangeNotesApp
 core/ui/                    OrangeTheme colours and type, Liquid Glass kit (GlassSurface, GlassMenu, GlassSheet),
@@ -27,6 +29,13 @@ features/backup             whole-app backup and restore
 features/widget             Glance widgets and live previews
 features/integration        shortcuts, Quick Settings tile, share target
 features/settings, about    settings and About page
+features/home               Today / Reminders / Timeline tiles on the Folders screen
+features/tablet             iPad-style split view for tablets and unfolded foldables
+features/reminders          Reminders tab, natural-language date parser, alarms and notifications
+features/versions           note version history (snapshots, pruning, word-level diff, restore)
+features/timeline           everything over time, by day
+features/connections        backlinks, mentions ([[Title]]) and related notes (TF-IDF)
+features/capture            daily notes, voice notes, OCR indexing, web clipper, lock-screen quick note
 ```
 
 ## Principles

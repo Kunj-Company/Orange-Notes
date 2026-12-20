@@ -1076,7 +1076,32 @@ class DocumentEditor(
     /**
      * When the caret follows ">>query" in the focused paragraph: (offset of ">>", query). Drives the note-link picker.
      */
-    fun noteLinkQuery(): Pair<Int, String>? = triggerQuery(">>", allowSpaces = true)
+    fun noteLinkQuery(): Pair<Int, String>? = listOfNotNull(triggerQuery(">>", allowSpaces = true), wikiLinkQuery()).maxByOrNull { it.first }
+
+    /** "[[query" before the caret (wiki-link syntax, see features/connections WikiLinks). */
+    private fun wikiLinkQuery(): Pair<Int, String>? {
+        val f = focus ?: return null
+        if (!f.collapsed || f.inTable) return null
+        val b = textBlock(f.blockId) ?: return null
+        return company.kunj.orangenotes.features.connections.WikiLinks.openQuery(b.text, f.start, b.spans)
+    }
+
+    /** Turns the literal "[[Title]]" at [start, end) of a paragraph into a link to [noteId] labelled "Title". */
+    fun convertWikiLink(blockId: String, start: Int, end: Int, noteId: String): Boolean {
+        val i = indexOf(blockId)
+        val b = blocks.getOrNull(i) as? TextBlock ?: return false
+        if (start < 0 || end > b.text.length || start >= end) return false
+        val label = company.kunj.orangenotes.features.connections.WikiLinks.innerTitle(b.text.substring(start, end)) ?: return false
+        checkpoint()
+        val nt = b.text.substring(0, start) + label + b.text.substring(end)
+        var sp = SpanOps.adjust(b.spans, start, end - start, label.length)
+        sp = SpanOps.add(sp, Span(start, start + label.length, SpanType.LINK, NOTE_LINK_PREFIX + noteId), nt.length)
+        fun map(x: Int) = when { x >= end -> x - (end - start) + label.length; x > start -> start + label.length; else -> x }
+        val f = focus
+        val nf = if (f != null && !f.inTable && f.blockId == blockId) f.copy(start = map(f.start), end = map(f.end)) else f
+        commit(with(i, b.copy(text = nt, spans = sp)), nf)
+        return true
+    }
 
     /** When the caret follows "#partial": (offset of '#', partial). Drives tag suggestions. */
     fun tagQuery(): Pair<Int, String>? = triggerQuery("#", allowSpaces = false)?.takeIf { (at, _) ->
@@ -1106,8 +1131,10 @@ class DocumentEditor(
         val (i, b) = cur() ?: return
         checkpoint()
         val label = title.ifBlank { "Note" }.replace('\n', ' ')
-        val nt = b.text.substring(0, at) + label + b.text.substring(f.start)
-        var sp = SpanOps.adjust(b.spans, at, f.start - at, label.length)
+        // "[[query" may already be followed by its closing "]]": swallow it too.
+        val stop = if (b.text.startsWith("[[", at) && b.text.startsWith("]]", f.start)) f.start + 2 else f.start
+        val nt = b.text.substring(0, at) + label + b.text.substring(stop)
+        var sp = SpanOps.adjust(b.spans, at, stop - at, label.length)
         sp = SpanOps.add(sp, Span(at, at + label.length, SpanType.LINK, NOTE_LINK_PREFIX + noteId), nt.length)
         commit(with(i, b.copy(text = nt, spans = sp)), Caret(b.id, at + label.length))
     }

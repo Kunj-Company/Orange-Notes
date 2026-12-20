@@ -87,6 +87,8 @@ internal class EditorViewModel(val noteId: String, private val autoFocus: Boolea
     private var focusedKey: String? = null
     private var focusTokens = 0L
     private var savedCount = 0L
+    /** JSON of the document as last loaded from / saved to the repository; tells external rewrites apart on resume. */
+    private var storedJson: String? = null
     private val saveMutex = Mutex()
     private var saveJob: Job? = null
     private val removedAttachments = HashSet<String>()
@@ -123,6 +125,7 @@ internal class EditorViewModel(val noteId: String, private val autoFocus: Boolea
         val doc = repo.getDocument(noteId)
         editor.load(doc)
         savedCount = editor.changeCount
+        storedJson = doc.encode()
         loaded = true
         sync()
         if (autoFocus && !didAutoFocus && !readOnly) {
@@ -230,7 +233,23 @@ internal class EditorViewModel(val noteId: String, private val autoFocus: Boolea
         }
         val rewritten = editor.applyTextChange(id, model, s, e)
         sync()
+        if (inserted.endsWith("]")) convertClosedWikiLink(id)
         return if (rewritten) null else new
+    }
+
+    /** The user just typed the closing "]]" of "[[Title]]": link it to that note (creating the note when missing). */
+    private fun convertClosedWikiLink(blockId: String) {
+        val f = editor.focus ?: return
+        if (f.inTable || f.blockId != blockId || !f.collapsed) return
+        val text = editor.textBlock(blockId)?.text ?: return
+        val m = company.kunj.orangenotes.features.connections.WikiLinks.closedBefore(text, f.start) ?: return
+        val folder = note?.folderId ?: return
+        viewModelScope.launch {
+            val target = company.kunj.orangenotes.features.connections.resolveOrCreateLinkedNote(m.title, folder, excludeId = noteId)
+            // The paragraph may have changed meanwhile: only convert if "[[Title]]" is still where it was.
+            val now = editor.textBlock(blockId)?.text ?: return@launch
+            if (m.end <= now.length && now.substring(m.start, m.end) == text.substring(m.start, m.end)) edit { convertWikiLink(blockId, m.start, m.end, target) }
+        }
     }
 
     /** A table cell field reports a new value. Returns the value to keep or null to re-read the model. */
@@ -299,6 +318,7 @@ internal class EditorViewModel(val noteId: String, private val autoFocus: Boolea
         withContext(NonCancellable) {
             repo.saveDocument(noteId, doc)
             savedCount = count
+            storedJson = doc.encode()
         }
     }
 
@@ -320,7 +340,17 @@ internal class EditorViewModel(val noteId: String, private val autoFocus: Boolea
             saveMutex.withLock { }
             if (!loaded || showLockScreen) return@launch
             val stored = repo.getDocument(noteId)
+            val json = stored.encode()
+            val clean = editor.changeCount == savedCount
             if (editor.mergeExternal(stored)) sync()
+            // Rewritten elsewhere (e.g. a version restored in Version History) while we had nothing unsaved: show it.
+            if (clean && json != storedJson && editor.document.encode() != json) {
+                saveJob?.cancel()
+                editor.load(stored)
+                savedCount = editor.changeCount
+                sync()
+            }
+            storedJson = json
         }
     }
 

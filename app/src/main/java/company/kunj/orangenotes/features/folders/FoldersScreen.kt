@@ -40,6 +40,7 @@ import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -92,6 +93,7 @@ import company.kunj.orangenotes.features.noteslist.ui.rememberAnchor
 import company.kunj.orangenotes.features.noteslist.ui.rememberDialogs
 import company.kunj.orangenotes.features.noteslist.ui.rememberSwipeCoordinator
 import company.kunj.orangenotes.features.security.NoteLock
+import company.kunj.orangenotes.features.tablet.SidebarHooks
 import company.kunj.orangenotes.nav.Navigator
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -109,10 +111,13 @@ private sealed interface FolderRowModel {
     data class Deleted(val count: Int) : FolderRowModel { override val key = DELETED_KEY }
 }
 
-/** Root screen: folder tree, tags, Recently Deleted, bottom search + compose. */
+/**
+ * Root screen: folder tree, tags, Recently Deleted, bottom search + compose.
+ * [sidebar] non-null = tablet sidebar (features/tablet): highlights the list shown beside it, no bottom search bar.
+ */
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
-fun FoldersScreen(nav: Navigator) = OverlayHost {
+fun FoldersScreen(nav: Navigator, sidebar: SidebarHooks? = null) = OverlayHost {
     val c = OrangeTheme.colors
     val repo = AppGraph.repo
     val scope = rememberCoroutineScope()
@@ -134,6 +139,9 @@ fun FoldersScreen(nav: Navigator) = OverlayHost {
     var accountCollapsed by rememberSaveable { mutableStateOf(false) }
     var tagsCollapsed by rememberSaveable { mutableStateOf(false) }
     var newFolder by remember { mutableStateOf<NewFolderRequest?>(null) }
+    // Tablet sidebar: the row of the list shown in the middle pane is highlighted; Ctrl+Shift+N asks for a new folder.
+    val selKey = sidebar?.selected?.let { f -> when (f) { NoteFilter.All -> ALL_NOTES_KEY; NoteFilter.RecentlyDeleted -> DELETED_KEY; is NoteFilter.Folder -> f.folderId; is NoteFilter.Smart -> f.folderId; else -> null } }
+    if (sidebar?.newFolderRequested == true) LaunchedEffect(Unit) { if (sidebar.consumeNewFolderRequest()) newFolder = NewFolderRequest() }
     var smartRequest by remember { mutableStateOf<SmartFolderRequest?>(null) }
     var pickRequest by remember { mutableStateOf<FolderPickRequest?>(null) }
     /** Order of user folder ids while a reorder drag is in flight. */
@@ -224,6 +232,8 @@ fun FoldersScreen(nav: Navigator) = OverlayHost {
         listState = listState,
         search = search,
         onCompose = { actions.create(SystemFolders.NOTES) },
+        topLeft = { sidebar?.topLeft?.invoke() },
+        showBottomBar = sidebar == null,
         searchContent = { padding -> SearchContent(search, padding, actions, unlocked) },
         topRight = {
             if (editing) {
@@ -248,6 +258,9 @@ fun FoldersScreen(nav: Navigator) = OverlayHost {
             }
         },
     ) {
+        item(key = "reminders", contentType = "reminders") {
+            company.kunj.orangenotes.features.home.QuickTiles(nav, Modifier.animateItem())
+        }
         item(key = "h:account", contentType = "header") {
             CollapsibleHeader("On My Phone", Modifier.animateItem(), collapsed = accountCollapsed) { accountCollapsed = !accountCollapsed }
         }
@@ -255,12 +268,12 @@ fun FoldersScreen(nav: Navigator) = OverlayHost {
             val shape = cardShape(i, rows.size)
             val separator: @Composable (Int) -> Unit = { depth -> if (i < rows.lastIndex) RowSeparator(58.dp + 22.dp * depth) }
             when (row) {
-                is FolderRowModel.All -> Column(Modifier.animateItem().padding(horizontal = 16.dp).clip(shape).background(c.card)) {
-                    FolderRowContent(Icons.Outlined.FolderCopy, "All Notes", row.count, 0, Modifier.clickable(enabled = !editing) { nav.openList(NoteFilter.All, "All Notes") }, dimmed = editing)
+                is FolderRowModel.All -> Column(Modifier.animateItem().padding(horizontal = 16.dp).clip(shape).background(if (selKey == row.key) c.accent else c.card)) {
+                    FolderRowContent(Icons.Outlined.FolderCopy, "All Notes", row.count, 0, Modifier.clickable(enabled = !editing) { nav.openList(NoteFilter.All, "All Notes") }, dimmed = editing, highlighted = selKey == row.key)
                     separator(0)
                 }
-                is FolderRowModel.Deleted -> Column(Modifier.animateItem().padding(horizontal = 16.dp).clip(shape).background(c.card)) {
-                    FolderRowContent(Icons.Outlined.Delete, "Recently Deleted", row.count, 0, Modifier.clickable(enabled = !editing) { nav.openList(NoteFilter.RecentlyDeleted, "Recently Deleted") }, dimmed = editing)
+                is FolderRowModel.Deleted -> Column(Modifier.animateItem().padding(horizontal = 16.dp).clip(shape).background(if (selKey == row.key) c.accent else c.card)) {
+                    FolderRowContent(Icons.Outlined.Delete, "Recently Deleted", row.count, 0, Modifier.clickable(enabled = !editing) { nav.openList(NoteFilter.RecentlyDeleted, "Recently Deleted") }, dimmed = editing, highlighted = selKey == row.key)
                     separator(0)
                 }
                 is FolderRowModel.Folder -> {
@@ -294,12 +307,13 @@ fun FoldersScreen(nav: Navigator) = OverlayHost {
                             }
                         }
                     } else {
-                        Column(Modifier.animateItem().padding(horizontal = 16.dp).clip(shape).background(c.card)) {
+                        val on = selKey == row.key && !editing
+                        Column(Modifier.animateItem().padding(horizontal = 16.dp).clip(shape).background(if (on) c.accent else c.card)) {
                             val trailing = if (editable && !editing) listOf(
                                 SwipeAction(Icons.Outlined.Folder, "Move", c.purple) { move(n) },
                                 SwipeAction(Icons.Outlined.Delete, "Delete", c.red) { delete(n) },
                             ) else emptyList()
-                            SwipeRow(row.key, swipes, c.card, trailing = trailing, enabled = !editing) {
+                            SwipeRow(row.key, swipes, if (on) c.accent else c.card, trailing = trailing, enabled = !editing) {
                                 FolderRowContent(
                                     folderIcon(n), n.folder.name, n.noteCount, n.depth,
                                     Modifier.combinedClickable(
@@ -310,6 +324,7 @@ fun FoldersScreen(nav: Navigator) = OverlayHost {
                                         },
                                     ),
                                     dimmed = editing,
+                                    highlighted = on,
                                     expanded = if (n.hasChildren) !collapsed else null,
                                     onToggle = { toggleCollapsed(n.folder.id) },
                                 )
@@ -330,12 +345,12 @@ fun FoldersScreen(nav: Navigator) = OverlayHost {
                     Modifier.animateItem().padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.card).padding(14.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    TagChip("All Tags", selected = false, onCard = true, modifier = Modifier.clip(CircleShape).clickable(enabled = !editing) { nav.openList(NoteFilter.Tags(emptyList()), "All Tags") })
+                    TagChip("All Tags", selected = sidebar?.selected == NoteFilter.Tags(emptyList()), onCard = true, modifier = Modifier.clip(CircleShape).clickable(enabled = !editing) { nav.openList(NoteFilter.Tags(emptyList()), "All Tags") })
                     tags.forEach { t ->
                         val anchor = rememberAnchor()
                         fun menu() { haptics.performHapticFeedback(HapticFeedbackType.LongPress); dialogs.menu = MenuSpec(tagMenu(t), anchor.value, title = "#${t.name}") }
                         TagChip(
-                            "#${t.name}", selected = false, onCard = true,
+                            "#${t.name}", selected = sidebar?.selected == NoteFilter.Tags(listOf(t.name)), onCard = true,
                             modifier = Modifier.menuAnchor(anchor).clip(CircleShape).combinedClickable(
                                 onClick = { if (editing) menu() else nav.openList(NoteFilter.Tags(listOf(t.name)), "#${t.name}") },
                                 onLongClick = { menu() },
@@ -369,6 +384,8 @@ private fun FolderRowContent(
     depth: Int,
     modifier: Modifier = Modifier,
     dimmed: Boolean = false,
+    /** Tablet sidebar selection: accent row, white glyphs. */
+    highlighted: Boolean = false,
     expanded: Boolean? = null,
     onToggle: () -> Unit = {},
     trailing: (@Composable () -> Unit)? = null,
@@ -376,18 +393,18 @@ private fun FolderRowContent(
     val c = OrangeTheme.colors
     val alpha = if (dimmed) 0.45f else 1f
     Row(modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = 16.dp + 22.dp * depth, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = c.accent.copy(alpha = alpha), modifier = Modifier.size(27.dp))
+        Icon(icon, null, tint = (if (highlighted) c.onAccent else c.accent).copy(alpha = alpha), modifier = Modifier.size(27.dp))
         Spacer(Modifier.width(15.dp))
-        Text(name, style = OrangeType.body, color = c.label.copy(alpha = alpha), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text(name, style = OrangeType.body, color = (if (highlighted) c.onAccent else c.label).copy(alpha = alpha), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         if (trailing != null) { trailing(); Spacer(Modifier.width(4.dp)) } else {
-            Text(count.toString(), style = OrangeType.body, color = c.secondaryLabel.copy(alpha = c.secondaryLabel.alpha * alpha), modifier = Modifier.padding(start = 8.dp))
+            Text(count.toString(), style = OrangeType.body, color = if (highlighted) c.onAccent.copy(alpha = 0.85f) else c.secondaryLabel.copy(alpha = c.secondaryLabel.alpha * alpha), modifier = Modifier.padding(start = 8.dp))
             if (expanded != null) {
                 val angle by animateFloatAsState(if (expanded) 90f else 0f, spring(dampingRatio = 0.8f), label = "disclosure")
                 Box(Modifier.size(36.dp).clip(CircleShape).clickable(remember { MutableInteractionSource() }, indication = null, enabled = !dimmed, onClick = onToggle), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.ChevronRight, if (expanded) "Collapse" else "Expand", tint = c.accent.copy(alpha = alpha), modifier = Modifier.size(24.dp).rotate(angle))
+                    Icon(Icons.Rounded.ChevronRight, if (expanded) "Collapse" else "Expand", tint = (if (highlighted) c.onAccent else c.accent).copy(alpha = alpha), modifier = Modifier.size(24.dp).rotate(angle))
                 }
             } else {
-                Icon(Icons.Rounded.ChevronRight, null, tint = c.gray3.copy(alpha = alpha), modifier = Modifier.padding(start = 6.dp, end = 6.dp).size(24.dp))
+                Icon(Icons.Rounded.ChevronRight, null, tint = if (highlighted) c.onAccent else c.gray3.copy(alpha = alpha), modifier = Modifier.padding(start = 6.dp, end = 6.dp).size(24.dp))
             }
         }
     }

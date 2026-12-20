@@ -34,6 +34,40 @@
             android:targetPackage="company.kunj.orangenotes"
             android:targetClass="company.kunj.orangenotes.features.integration.ShortcutActivity" />
     </shortcut>
+    <!-- capture (features/capture): Quick Note (works over the lock screen), Voice Note, Today's daily note -->
+    <shortcut
+        android:shortcutId="quick_note"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_compose"
+        android:shortcutShortLabel="@string/shortcut_quick_short"
+        android:shortcutLongLabel="@string/shortcut_quick_long">
+        <intent
+            android:action="company.kunj.orangenotes.action.LOCK_SCREEN_NOTE"
+            android:targetPackage="company.kunj.orangenotes"
+            android:targetClass="company.kunj.orangenotes.features.capture.QuickNoteActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="voice_note"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_mic"
+        android:shortcutShortLabel="@string/shortcut_voice_short"
+        android:shortcutLongLabel="@string/shortcut_voice_long">
+        <intent
+            android:action="company.kunj.orangenotes.action.VOICE_NOTE"
+            android:targetPackage="company.kunj.orangenotes"
+            android:targetClass="company.kunj.orangenotes.features.capture.VoiceNoteActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="today"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_today"
+        android:shortcutShortLabel="@string/shortcut_today_short"
+        android:shortcutLongLabel="@string/shortcut_today_long">
+        <intent
+            android:action="company.kunj.orangenotes.action.TODAY"
+            android:targetPackage="company.kunj.orangenotes"
+            android:targetClass="company.kunj.orangenotes.features.capture.TodayActivity" />
+    </shortcut>
     <shortcut
         android:shortcutId="new_note"
         android:enabled="true"

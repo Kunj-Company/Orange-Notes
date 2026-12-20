@@ -36,7 +36,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.Calculate
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Description
@@ -99,6 +101,8 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
+import company.kunj.orangenotes.features.reminders.ReminderComposerHost
+import company.kunj.orangenotes.features.reminders.rememberReminderComposer
 import company.kunj.orangenotes.core.AppGraph
 import company.kunj.orangenotes.core.data.NoteFilter
 import company.kunj.orangenotes.core.data.NoteSummary
@@ -129,10 +133,14 @@ import java.util.Locale
 
 /** Note editor (Apple Notes style): block-based rich text over [DocumentEditor]. */
 @Composable
-fun EditorScreen(noteId: String, autoFocus: Boolean, nav: Navigator) {
+fun EditorScreen(
+    noteId: String, autoFocus: Boolean, nav: Navigator,
+    /** Tablet split view (features/tablet): replaces the Back button (e.g. the full-screen toggle). */
+    paneLeading: (@Composable () -> Unit)? = null,
+) {
     key(noteId) {
         val vm: EditorViewModel = viewModel(key = "editor:$noteId") { EditorViewModel(noteId, autoFocus) }
-        EditorContent(vm, nav)
+        EditorContent(vm, nav, paneLeading)
     }
 }
 
@@ -153,12 +161,13 @@ internal fun formatNoteTimestamp(millis: Long, is24Hour: Boolean, locale: Locale
     SimpleDateFormat(if (is24Hour) "d MMMM yyyy 'at' HH:mm" else "d MMMM yyyy 'at' h:mm a", locale).format(Date(millis))
 
 @Composable
-private fun EditorContent(vm: EditorViewModel, nav: Navigator) {
+private fun EditorContent(vm: EditorViewModel, nav: Navigator, paneLeading: (@Composable () -> Unit)? = null) {
     val noteId = vm.noteId
     val repo = AppGraph.repo
     val context = LocalContext.current
     val activity = remember(context) { context.findFragmentActivity() }
     val scope = rememberCoroutineScope()
+    val reminderComposer = rememberReminderComposer()
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     val density = LocalDensity.current
@@ -388,6 +397,8 @@ private fun EditorContent(vm: EditorViewModel, nav: Navigator) {
                         MenuItem(r.title.ifBlank { "New Note" }, if (r.locked) Icons.Outlined.Lock else null) { scope.launch { vm.flush(); nav.openNote(r.id, false) } }
                     })
                 }),
+                MenuItem("Add Reminder…", Icons.Outlined.Alarm, enabled = n?.deletedAt == null) { stopEditing(); reminderComposer.open(noteId) },
+                MenuItem("Version History", Icons.Outlined.History) { scope.launch { stopEditing(); vm.flush(); nav.openVersionHistory(noteId) } },
                 MenuItem("Lines & Grids", Icons.Outlined.GridOn) { stopEditing(); sheet = Sheet.Lines },
                 MenuItem("Attachment View", Icons.Outlined.Image, submenu = {
                     MenuSpec(MenuAnchor.TopEnd, title = "Attachment View", parent = root, items = listOf(
@@ -472,6 +483,9 @@ private fun EditorContent(vm: EditorViewModel, nav: Navigator) {
                                     .padding(top = 2.dp, bottom = 10.dp),
                             )
                         }
+                        item(key = "\u0000reminders", contentType = "reminders") {
+                            company.kunj.orangenotes.features.reminders.NoteRemindersStrip(noteId, nav)
+                        }
                         items(vm.items, key = { it.block.id }, contentType = { it.block::class }) { item ->
                             val mod = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)
                             when (val b = item.block) {
@@ -480,6 +494,9 @@ private fun EditorContent(vm: EditorViewModel, nav: Navigator) {
                                 is AttachmentBlock -> AttachmentRow(b, env, mod)
                                 is DividerBlock -> DividerRow(b, env, readOnly, mod)
                             }
+                        }
+                        item(key = "\u0000connections", contentType = "connections") {
+                            company.kunj.orangenotes.features.connections.NoteConnectionsFooter(noteId, nav)
                         }
                         item(key = "\u0000tail", contentType = "tail") {
                             // Tapping the empty paper below the text puts the caret at the end of the note.
@@ -499,7 +516,7 @@ private fun EditorContent(vm: EditorViewModel, nav: Navigator) {
         // ---------- top bar ----------
         if (lockScreen) {
             Row(Modifier.statusBarsPadding().fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
-                GlassIconButton(Icons.Rounded.ArrowBackIosNew, "Back", { nav.back() })
+                if (paneLeading != null) paneLeading() else GlassIconButton(Icons.Rounded.ArrowBackIosNew, "Back", { nav.back() })
                 Spacer(Modifier.weight(1f))
                 GlassIconButton(Icons.Outlined.Lock, "View note", { activity?.let { NoteLock.authenticate(it) { } } })
             }
@@ -513,6 +530,7 @@ private fun EditorContent(vm: EditorViewModel, nav: Navigator) {
                 onShare = { menu = shareMenu() }, onMore = { menu = moreMenu() },
                 onLock = { scope.launch { stopEditing(); vm.flush(); NoteLock.lockNow() } },
                 onDone = { stopEditing() },
+                leading = paneLeading,
             )
         }
 
@@ -546,9 +564,17 @@ private fun EditorContent(vm: EditorViewModel, nav: Navigator) {
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             when {
-                                noteSuggestions != null -> SuggestionBar(Modifier.weight(1f), Icons.Outlined.Edit, noteLabels(noteSuggestions), "Type a note title") { i ->
-                                    val n = noteSuggestions[i]
-                                    vm.edit(focus = true) { completeNoteLink(n.id, n.title.ifBlank { "New Note" }) }
+                                noteSuggestions != null -> {
+                                    // "Create “…”" when no note has exactly the typed title (">>query" / "[[query").
+                                    val create = company.kunj.orangenotes.features.connections.WikiLinks.createCandidate(f.noteQuery.orEmpty(), allNotes.map { it.title })
+                                    SuggestionBar(Modifier.weight(1f), Icons.Outlined.Edit, noteLabels(noteSuggestions) + listOfNotNull(create?.let { "Create “${it.take(40)}”" }), "Type a note title") { i ->
+                                        val n = noteSuggestions.getOrNull(i)
+                                        if (n != null) vm.edit(focus = true) { completeNoteLink(n.id, n.title.ifBlank { "New Note" }) }
+                                        else if (create != null) scope.launch {
+                                            val id = company.kunj.orangenotes.features.connections.resolveOrCreateLinkedNote(create, note.folderId, excludeId = noteId)
+                                            vm.edit(focus = true) { completeNoteLink(id, create) }
+                                        }
+                                    }
                                 }
                                 tagSuggestions != null -> SuggestionBar(Modifier.weight(1f), Icons.Outlined.Tag, tagSuggestions.map { "#$it" }, "") { i -> vm.edit(focus = true) { completeTag(tagSuggestions[i]) } }
                                 else -> EditorToolbar(f, formatOpen, actions, Modifier.weight(1f))
@@ -580,6 +606,7 @@ private fun EditorContent(vm: EditorViewModel, nav: Navigator) {
         }
 
         // ---------- overlays ----------
+        ReminderComposerHost(reminderComposer)
         EditorMenuHost(
             menu, topInset = statusTop + 58.dp,
             bottomInset = bottomBarsHeight + 6.dp,

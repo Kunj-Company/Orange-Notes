@@ -45,10 +45,20 @@ object PassthroughCrypto : NoteCrypto {
 
 data class FolderNode(val folder: FolderEntity, val depth: Int, val noteCount: Int, val hasChildren: Boolean) {
     val isSmart get() = folder.smartFilterJson != null
-    val isSystem get() = folder.id == SystemFolders.NOTES || folder.id == SystemFolders.QUICK_NOTES
+    val isSystem get() = folder.id in SystemFolders.ALL
 }
 
 data class TagInfo(val name: String, val noteCount: Int)
+
+/** Hooks other features (version history, reminders) use to follow note changes. Register in NotesRepository.listeners. */
+interface NoteChangeListener {
+    /** Inside the save transaction, before new content is written. [previous] is the row as stored now. */
+    suspend fun beforeSave(previous: NoteEntity, newDoc: NoteDocument) {}
+    /** After the save committed. Keep it quick; launch heavy work on AppGraph.appScope. */
+    suspend fun afterSave(noteId: String, doc: NoteDocument, locked: Boolean) {}
+    /** Inside the transaction, just before a note is permanently deleted. */
+    suspend fun beforeDeletePermanently(noteId: String) {}
+}
 
 const val RECENTLY_DELETED_DAYS = 30
 
@@ -70,6 +80,7 @@ class NotesRepository(
         val t = now()
         if (folders.get(SystemFolders.NOTES) == null) folders.upsert(FolderEntity(SystemFolders.NOTES, "Notes", sortIndex = -2, createdAt = t, updatedAt = t))
         if (folders.get(SystemFolders.QUICK_NOTES) == null) folders.upsert(FolderEntity(SystemFolders.QUICK_NOTES, "Quick Notes", sortIndex = -1, createdAt = t, updatedAt = t))
+        if (folders.get(SystemFolders.DAILY) == null) folders.upsert(FolderEntity(SystemFolders.DAILY, "Daily Notes", sortIndex = 0, createdAt = t, updatedAt = t))
         purgeExpired()
     }
 
@@ -107,7 +118,7 @@ class NotesRepository(
 
     suspend fun renameFolder(id: String, name: String) {
         val f = folders.get(id) ?: return
-        if (id == SystemFolders.NOTES || id == SystemFolders.QUICK_NOTES) return
+        if (id in SystemFolders.ALL) return
         folders.upsert(f.copy(name = name.trim().ifEmpty { f.name }, updatedAt = now()))
     }
 
@@ -119,7 +130,7 @@ class NotesRepository(
     /** Moves a folder under [newParentId] (null = top level). Refuses cycles and system folders. */
     suspend fun moveFolder(id: String, newParentId: String?): Boolean {
         val f = folders.get(id) ?: return false
-        if (id == SystemFolders.NOTES || id == SystemFolders.QUICK_NOTES || newParentId == id) return false
+        if (id in SystemFolders.ALL || newParentId == id) return false
         if (newParentId != null && newParentId in descendantIds(id)) return false
         folders.upsert(f.copy(parentId = newParentId, updatedAt = now()))
         return true
@@ -131,7 +142,7 @@ class NotesRepository(
 
     /** Deletes a folder and its subfolders; their notes go to Recently Deleted (as on iOS). */
     suspend fun deleteFolder(id: String) {
-        if (id == SystemFolders.NOTES || id == SystemFolders.QUICK_NOTES) return
+        if (id in SystemFolders.ALL) return
         db.withTransaction {
             val ids = descendantIds(id) + id
             val t = now()
@@ -281,25 +292,47 @@ class NotesRepository(
     }
 
     /** Persists the document and refreshes title/snippet/search text/tags/checklist counts/thumbnail. */
-    suspend fun saveDocument(id: String, doc: NoteDocument, touch: Boolean = true) = db.withTransaction {
-        val n = notes.get(id) ?: return@withTransaction
-        val info = DocumentText.derive(doc)
-        val present = info.attachmentIds.mapNotNull { atts.get(it) }.filter { !it.deleted }
-        val kinds = present.map { it.kind.name }.distinct()
-        val thumb = present.firstOrNull { it.kind == AttachmentKind.IMAGE || it.kind == AttachmentKind.SCAN || it.kind == AttachmentKind.DRAWING || it.kind == AttachmentKind.VIDEO }?.id
-        val encoded = doc.encode()
-        notes.update(
-            n.copy(
-                title = info.title,
-                snippet = if (n.locked) "" else info.snippet,
-                plainText = if (n.locked) "" else info.plainText,
-                contentJson = if (n.locked) crypto.encrypt(encoded) else encoded,
-                updatedAt = if (touch) now() else n.updatedAt,
-                tags = wrap(info.tags), attachmentKinds = wrap(kinds),
-                checkedCount = info.checkedCount, uncheckedCount = info.uncheckedCount, hasTable = info.hasTable,
-                thumbnailAttachmentId = thumb, revision = n.revision + 1,
+    /** Feature hooks (version history, reminder detection). */
+    val listeners = java.util.concurrent.CopyOnWriteArrayList<NoteChangeListener>()
+
+    suspend fun saveDocument(id: String, doc: NoteDocument, touch: Boolean = true) {
+        var lockedAfter: Boolean? = null
+        db.withTransaction {
+            val n = notes.get(id) ?: return@withTransaction
+            for (l in listeners) runCatching { l.beforeSave(n, doc) }
+            val info = DocumentText.derive(doc)
+            val present = info.attachmentIds.mapNotNull { atts.get(it) }.filter { !it.deleted }
+            val kinds = present.map { it.kind.name }.distinct()
+            val thumb = present.firstOrNull { it.kind == AttachmentKind.IMAGE || it.kind == AttachmentKind.SCAN || it.kind == AttachmentKind.DRAWING || it.kind == AttachmentKind.VIDEO }?.id
+            val encoded = doc.encode()
+            // Text found inside attachments (audio transcripts, OCR of photos and scans) is searchable too.
+            val attachmentText = present.mapNotNull { attachmentSearchText(it.extraJson) }.joinToString("\n")
+            notes.update(
+                n.copy(
+                    title = info.title,
+                    snippet = if (n.locked) "" else info.snippet,
+                    plainText = if (n.locked) "" else if (attachmentText.isEmpty()) info.plainText else info.plainText + "\n" + attachmentText,
+                    contentJson = if (n.locked) crypto.encrypt(encoded) else encoded,
+                    updatedAt = if (touch) now() else n.updatedAt,
+                    tags = wrap(info.tags), attachmentKinds = wrap(kinds),
+                    checkedCount = info.checkedCount, uncheckedCount = info.uncheckedCount, hasTable = info.hasTable,
+                    thumbnailAttachmentId = thumb, revision = n.revision + 1,
+                )
             )
-        )
+            lockedAfter = n.locked
+        }
+        val locked = lockedAfter ?: return
+        for (l in listeners) runCatching { l.afterSave(id, doc, locked) }
+    }
+
+    /** "transcript" and "ocrText" string fields of an attachment's extraJson, if present. */
+    private fun attachmentSearchText(extraJson: String): String? {
+        if (extraJson.isBlank()) return null
+        val obj = runCatching { kotlinx.serialization.json.Json.parseToJsonElement(extraJson) as? kotlinx.serialization.json.JsonObject }.getOrNull() ?: return null
+        val parts = listOf("transcript", "ocrText").mapNotNull { k ->
+            (obj[k] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.takeIf { it.isNotEmpty() }
+        }
+        return parts.joinToString("\n").ifEmpty { null }
     }
 
     private fun wrap(items: List<String>) = if (items.isEmpty()) "" else items.joinToString(",", ",", ",")
@@ -336,6 +369,7 @@ class NotesRepository(
     }
 
     suspend fun deletePermanently(id: String) = db.withTransaction {
+        for (l in listeners) runCatching { l.beforeDeletePermanently(id) }
         for (a in atts.forNote(id)) { attachmentFile(a).delete(); atts.deleteHard(a.id) }
         notes.deleteHard(id)
     }

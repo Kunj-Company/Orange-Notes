@@ -108,9 +108,11 @@ internal fun EditorTopBar(
     /** null = not a locked note; true = locked note currently open (shows the open padlock to re-lock). */
     lockOpen: Boolean?,
     onBack: () -> Unit, onUndo: () -> Unit, onRedo: () -> Unit, onShare: () -> Unit, onMore: () -> Unit, onLock: () -> Unit, onDone: () -> Unit,
+    /** Replaces the Back button (tablet split view). */
+    leading: (@Composable () -> Unit)? = null,
 ) {
     Row(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        GlassIconButton(Icons.Rounded.ArrowBackIosNew, "Back", onBack)
+        if (leading != null) leading() else GlassIconButton(Icons.Rounded.ArrowBackIosNew, "Back", onBack)
         Spacer(Modifier.weight(1f))
         if (showContentActions) {
             if (editing && lockOpen == null) {

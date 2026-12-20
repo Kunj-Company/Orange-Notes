@@ -1,5 +1,6 @@
 package company.kunj.orangenotes.core.data
 
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Insert
@@ -82,13 +83,17 @@ class Converters {
 }
 
 @Database(
-    entities = [NoteEntity::class, NoteFts::class, FolderEntity::class, AttachmentEntity::class],
-    version = 1,
+    entities = [NoteEntity::class, NoteFts::class, FolderEntity::class, AttachmentEntity::class, ReminderEntity::class, NoteVersionEntity::class, NoteLinkEntity::class],
+    version = 2,
     exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 @TypeConverters(Converters::class)
 abstract class OrangeDatabase : RoomDatabase() {
     abstract fun notes(): NotesDao
     abstract fun folders(): FoldersDao
     abstract fun attachments(): AttachmentsDao
+    abstract fun reminders(): RemindersDao
+    abstract fun versions(): VersionsDao
+    abstract fun links(): LinksDao
 }

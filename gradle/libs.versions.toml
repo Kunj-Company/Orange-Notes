@@ -41,6 +41,7 @@ mlkit-document-scanner = { module = "com.google.android.gms:play-services-mlkit-
 mlkit-text-recognition = { module = "com.google.mlkit:text-recognition", version = "16.0.1" }
 androidx-exifinterface = { module = "androidx.exifinterface:exifinterface", version = "1.4.2" }
 reorderable = { module = "sh.calvin.reorderable:reorderable", version = "3.1.0" }
+jsoup = { module = "org.jsoup:jsoup", version = "1.24.1" }
 junit = { module = "junit:junit", version = "4.13.2" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 androidx-test-core = { module = "androidx.test:core-ktx", version = "1.7.0" }

@@ -152,6 +152,11 @@ fun SettingsScreen(nav: Navigator) = OverlayHost {
             Group("Quick Notes") { ToggleRow("Resume Last Quick Note", s.resumeLastQuickNote) { v -> set { it.copy(resumeLastQuickNote = v) } } }
             GroupCaption("Starting a Quick Note reopens your most recent one instead of creating a new note.")
         }
+        item(key = "reminders") {
+            Group("Reminders") { ToggleRow("Find Reminders in Notes", s.detectRemindersInNotes) { v -> set { it.copy(detectRemindersInNotes = v) } } }
+            GroupCaption("Suggest reminders for dates and tasks you write in notes. Notes are read on this phone only — nothing is sent anywhere.")
+        }
+        item(key = "lockscreen") { company.kunj.orangenotes.features.capture.LockScreenSettingsGroup() }
         item(key = "backup") { company.kunj.orangenotes.features.backup.BackupGroup(dialogs) }
         item(key = "about-link") {
             Group(null) {
