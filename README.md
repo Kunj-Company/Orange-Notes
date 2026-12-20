@@ -36,6 +36,7 @@
 - **Memory tools**: a Reminders tab with natural-language entry and reminders found in your notes, version history with a "Show Changes" view, a timeline of everything by day, automatic backlinks (`[[Title]]`, mentions) and related notes.
 - **Capture**: Daily Notes, Voice Notes with on-device transcription, searchable text in photos and scans, a web clipper, and a Quick Note from the lock screen.
 - **Tablets**: an iPad-style split view with sidebar, list and note panes on tablets and unfolded foldables.
+- **Themes**: Orange, Classic, Sakura, Matcha, Ocean, Lavender, Graphite, Paper, Kunj, Midnight and Wallpaper, in light and dark; widgets follow along.
 - **Motion**: spring-based navigation tuned for 120 Hz screens, a cascading back gesture with predictive back, and Liquid Glass-style controls in light and dark.
 
 <p align="center"><img src="docs/assets/widgets.png" alt="Folder, note and quick note widgets"></p>

@@ -37,15 +37,10 @@ jobs:
       - name: Unit tests
         run: ./gradlew :app:testDebugUnitTest --console=plain
 
-      - name: Build debug APK
-        run: ./gradlew :app:assembleDebug --console=plain
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v7
-        with:
-          name: orange-notes-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
-          retention-days: 14
+      # Only release builds are made. Pull requests can't see the signing secrets, so this one is unsigned and
+      # not published; signed APKs come only from the Release workflow.
+      - name: Build release APK (unsigned check)
+        run: ./gradlew :app:assembleRelease --console=plain
 
       - name: Upload test reports
         if: failure()

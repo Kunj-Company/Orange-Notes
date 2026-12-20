@@ -164,7 +164,7 @@ class ShareActivity : ComponentActivity() {
         }
         setContent {
             val settings by AppGraph.settings.flow.collectAsState(AppSettings())
-            OrangeTheme(settings.themeMode) {
+            OrangeTheme(settings.themeMode, settings.colorTheme) {
                 ShareSheet(content, onCancel = { finish() }, onSaved = { saved ->
                     Toast.makeText(this, if (saved) "Saved to Orange Notes" else "Could not save", Toast.LENGTH_SHORT).show()
                     if (intent.action == Intent.ACTION_PROCESS_TEXT && !readOnly) setResult(RESULT_CANCELED)

@@ -79,7 +79,7 @@ class WidgetConfigActivity : ComponentActivity() {
 
         setContent {
             val settings by AppGraph.settings.flow.collectAsState(AppSettings())
-            OrangeTheme(settings.themeMode) {
+            OrangeTheme(settings.themeMode, settings.colorTheme) {
                 if (forNote) {
                     val notes by remember { AppGraph.repo.observeNotes(NoteFilter.All) }.collectAsState(emptyList())
                     ConfigScreen("Choose Note", onClose = { finish() }) {

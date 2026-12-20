@@ -174,7 +174,7 @@ private fun EditorContent(vm: EditorViewModel, nav: Navigator, paneLeading: (@Co
     val listState = rememberLazyListState()
     val outer = OrangeTheme.colors
     val forceLight = outer.isDark && vm.settings.lightNoteBackgroundInDark
-    val paper = if (forceLight) LightOrangeColors else outer
+    val paper = if (forceLight) company.kunj.orangenotes.core.ui.LocalLightThemeColors.current else outer
 
     var menu by remember { mutableStateOf<MenuSpec?>(null) }
     var sheet by remember { mutableStateOf<Sheet?>(null) }

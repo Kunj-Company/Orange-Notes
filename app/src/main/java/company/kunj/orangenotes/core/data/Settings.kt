@@ -27,6 +27,8 @@ data class AppSettings(
     val checkedItemsSort: CheckedItemsSort = CheckedItemsSort.MANUAL,
     val defaultPaperStyle: PaperStyle = PaperStyle.NONE,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    /** Name of a core.ui.ColorTheme (unknown names fall back to Orange). */
+    val colorTheme: String = "ORANGE",
     /** iOS "Note Backgrounds: Dark/Light" while in dark mode. true = notes stay light on dark UI. */
     val lightNoteBackgroundInDark: Boolean = false,
     val autoConvertTags: Boolean = true,

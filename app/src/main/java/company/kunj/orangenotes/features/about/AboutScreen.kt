@@ -87,6 +87,15 @@ object Changelog {
 
     val releases = listOf(
         Release(
+            "0.3.2", "21 Dec 2026", "Make it yours",
+            listOf(
+                "Ten colour themes, from Classic yellow to Matcha, Paper and Midnight",
+                "Wallpaper theme that follows your Android wallpaper colours",
+                "Live theme previews and a smooth fade when you switch",
+                "Widgets follow your theme",
+            ),
+        ),
+        Release(
             "0.3.1", "21 Dec 2026", "Back, the iOS way",
             listOf(
                 "Going back slides the page off to the right, like iOS, instead of shrinking it into a card",
