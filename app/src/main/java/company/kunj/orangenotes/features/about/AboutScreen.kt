@@ -76,7 +76,7 @@ object AboutInfo {
     const val STUDIO_GITHUB = "https://github.com/Kunj-Company"
     const val STUDIO_SITE = "https://kunj.company"
     val libraries = listOf(
-        "Jetpack Compose", "Room", "DataStore", "Navigation", "Glance", "androidx.ink", "Media3", "Biometric",
+        "Jetpack Compose", "Room", "jsoup", "DataStore", "Navigation", "Glance", "androidx.ink", "Media3", "Biometric",
         "Coil", "Haze", "ML Kit Document Scanner", "ML Kit Text Recognition", "Reorderable", "kotlinx.serialization",
     )
 }
@@ -86,6 +86,20 @@ object Changelog {
     data class Release(val version: String, val date: String, val title: String, val items: List<String>)
 
     val releases = listOf(
+        Release(
+            "0.3.0", "21 Dec 2026", "A memory for everything",
+            listOf(
+                "Tablet view: sidebar, list and note side by side, with a full-screen editor",
+                "Reminders tab with natural-language entry and reminders found in your notes",
+                "Version history with a word-level Show Changes view and restore",
+                "Timeline of notes, edits, reminders and photos by day",
+                "Backlinks with [[Title]], mentions and related notes",
+                "Daily Notes, Voice Notes, searchable text in photos and scans, web clipper",
+                "Quick Note from the lock screen",
+                "Today, Reminders, Pinned Notes and Capture widgets",
+                "All of it runs on your phone: nothing is sent to any server or AI",
+            ),
+        ),
         Release(
             "0.2.0", "20 Dec 2026", "Smoother, safer, more at home",
             listOf(
