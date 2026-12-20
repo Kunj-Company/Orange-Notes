@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen quick actions (touch and hold the app icon), as in Apple Notes. Listed bottom-up: the last one sits nearest the icon. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="scan_document"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_scan"
+        android:shortcutShortLabel="@string/shortcut_scan_short"
+        android:shortcutLongLabel="@string/shortcut_scan_long">
+        <intent
+            android:action="company.kunj.orangenotes.action.SCAN_DOCUMENT"
+            android:targetPackage="company.kunj.orangenotes"
+            android:targetClass="company.kunj.orangenotes.features.integration.ShortcutActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="new_photo"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_camera"
+        android:shortcutShortLabel="@string/shortcut_photo_short"
+        android:shortcutLongLabel="@string/shortcut_photo_long">
+        <intent
+            android:action="company.kunj.orangenotes.action.NEW_PHOTO"
+            android:targetPackage="company.kunj.orangenotes"
+            android:targetClass="company.kunj.orangenotes.features.integration.ShortcutActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="new_checklist"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_checklist"
+        android:shortcutShortLabel="@string/shortcut_checklist_short"
+        android:shortcutLongLabel="@string/shortcut_checklist_long">
+        <intent
+            android:action="company.kunj.orangenotes.action.NEW_CHECKLIST"
+            android:targetPackage="company.kunj.orangenotes"
+            android:targetClass="company.kunj.orangenotes.features.integration.ShortcutActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="new_note"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_compose"
+        android:shortcutShortLabel="@string/shortcut_note_short"
+        android:shortcutLongLabel="@string/shortcut_note_long">
+        <intent
+            android:action="company.kunj.orangenotes.action.NEW_NOTE"
+            android:targetPackage="company.kunj.orangenotes"
+            android:targetClass="company.kunj.orangenotes.features.integration.ShortcutActivity" />
+    </shortcut>
+</shortcuts>

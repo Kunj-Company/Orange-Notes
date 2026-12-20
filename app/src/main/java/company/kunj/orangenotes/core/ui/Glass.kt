@@ -44,15 +44,7 @@ fun GlassSurface(
     tint: Color? = null,
     content: @Composable () -> Unit,
 ) {
-    val c = OrangeTheme.colors
-    Box(
-        modifier
-            .shadow(if (c.isDark) 0.dp else 10.dp, shape, clip = false, ambientColor = Color(0x22000000), spotColor = Color(0x22000000))
-            .clip(shape)
-            .background(tint ?: c.glassTint)
-            .border(0.7.dp, c.glassStroke, shape),
-        contentAlignment = Alignment.Center,
-    ) { content() }
+    GlassBody(modifier, shape, tint, content = content)
 }
 
 /** 44dp circular glass button with a single glyph. [filled] = accent-tinted primary action (e.g. Done checkmark). */
@@ -68,7 +60,7 @@ fun GlassIconButton(
     iconTint: Color? = null,
 ) {
     val c = OrangeTheme.colors
-    GlassSurface(modifier.size(size), CircleShape, tint = if (filled) c.accent else null) {
+    GlassBody(modifier.size(size), CircleShape, tint = if (filled) c.accent else null, pressable = enabled) {
         Box(
             Modifier.size(size).clickable(remember { MutableInteractionSource() }, indication = null, enabled = enabled, onClick = onClick),
             contentAlignment = Alignment.Center,

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Matches OrangeColors.groupedBackground so the launch window and the first Compose frame are the same colour. -->
+    <color name="app_background">#FFF2F2F7</color>
+    <color name="accent">#FFFF8D28</color>
+    <color name="shortcut_background">#FFFFF4E8</color>
+</resources>

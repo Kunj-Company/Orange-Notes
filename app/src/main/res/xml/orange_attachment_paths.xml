@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Files the attachments / export features hand to other apps through OrangeFileProvider. -->
+<paths>
+    <files-path name="attachments" path="attachments/" />
+    <cache-path name="shared" path="shared/" />
+</paths>

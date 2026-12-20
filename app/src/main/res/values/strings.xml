@@ -1,3 +1,20 @@
 <resources>
     <string name="app_name">Orange Notes</string>
+    <!-- system integration: shortcuts, widgets, tile, share / process-text -->
+    <string name="shortcut_note_short">New Note</string>
+    <string name="shortcut_note_long">New Note</string>
+    <string name="shortcut_checklist_short">New Checklist</string>
+    <string name="shortcut_checklist_long">New Checklist</string>
+    <string name="shortcut_photo_short">New Photo</string>
+    <string name="shortcut_photo_long">New Photo</string>
+    <string name="shortcut_scan_short">Scan Document</string>
+    <string name="shortcut_scan_long">Scan Document</string>
+    <string name="widget_folder_label">Folder</string>
+    <string name="widget_folder_description">Quickly see and open the recent notes in a folder.</string>
+    <string name="widget_note_label">Note</string>
+    <string name="widget_note_description">Keep one note in view.</string>
+    <string name="widget_quick_label">Quick Note</string>
+    <string name="widget_quick_description">Start a Quick Note, a checklist, a photo or a scan.</string>
+    <string name="tile_quick_note">Quick Note</string>
+    <string name="process_text_label">Add to Orange Notes</string>
 </resources>

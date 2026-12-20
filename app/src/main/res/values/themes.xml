@@ -1,3 +1,21 @@
 <resources>
-    <style name="Theme.OrangeNotes" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Day/night base (dark twin in values-night): launch window matches the app background, so no white flash in dark mode. -->
+    <style name="Base.Theme.OrangeNotes" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <!-- Before Android 12 the launch window itself is the splash: background + centred icon (values-v31 uses the system splash). -->
+    <style name="Theme.OrangeNotes" parent="Base.Theme.OrangeNotes">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+    </style>
+    <!-- See-through window for the share sheet and the shortcut trampoline. -->
+    <style name="Theme.OrangeNotes.Translucent" parent="Base.Theme.OrangeNotes">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
 </resources>

@@ -27,7 +27,13 @@ fun AppNav(startNoteId: String? = null, startNoteAutoFocus: Boolean = false) {
             openDrawing = { n, a -> nav.navigate(DrawingRoute(n, a)) },
         )
     }
-    NavHost(nav, startDestination = FoldersRoute) {
+    NavHost(
+        nav, startDestination = FoldersRoute,
+        enterTransition = company.kunj.orangenotes.core.ui.IosNavTransitions.enter,
+        exitTransition = company.kunj.orangenotes.core.ui.IosNavTransitions.exit,
+        popEnterTransition = company.kunj.orangenotes.core.ui.IosNavTransitions.popEnter,
+        popExitTransition = company.kunj.orangenotes.core.ui.IosNavTransitions.popExit,
+    ) {
         composable<FoldersRoute> { FoldersScreen(navigator) }
         composable<NotesListRoute> { e -> val r = e.toRoute<NotesListRoute>(); NotesListScreen(r.toFilter(), r.title, navigator) }
         composable<EditorRoute> { e -> val r = e.toRoute<EditorRoute>(); EditorScreen(r.noteId, r.autoFocus, navigator) }

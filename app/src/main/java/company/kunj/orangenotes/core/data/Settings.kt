@@ -36,6 +36,16 @@ data class AppSettings(
     val resumeLastQuickNote: Boolean = true,
     val foldersCollapsed: List<String> = emptyList(),
     val seeded: Boolean = false,
+    /** Per-list view options from the Folder Actions menu, keyed by list (see NoteListLogic.prefsKey). Absent/null = follow the global setting. */
+    val folderViewPrefs: Map<String, FolderViewPrefs> = emptyMap(),
+)
+
+/** Folder Actions overrides for one notes list: "Sort By" and "Group By Date". null = "Default". */
+@Serializable
+data class FolderViewPrefs(
+    val sortBy: SortBy? = null,
+    val sortDirection: SortDirection? = null,
+    val groupByDate: Boolean? = null,
 )
 
 private val Context.dataStore by preferencesDataStore("settings")
