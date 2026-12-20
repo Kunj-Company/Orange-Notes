@@ -38,6 +38,8 @@ data class AppSettings(
     val seeded: Boolean = false,
     /** Per-list view options from the Folder Actions menu, keyed by list (see NoteListLogic.prefsKey). Absent/null = follow the global setting. */
     val folderViewPrefs: Map<String, FolderViewPrefs> = emptyMap(),
+    /** Suggest reminders for dates and tasks found in notes (on-device parsing only). */
+    val detectRemindersInNotes: Boolean = true,
 )
 
 /** Folder Actions overrides for one notes list: "Sort By" and "Group By Date". null = "Default". */
