@@ -63,7 +63,7 @@ img { max-width: 100%; height: auto; display: block; }
 .small { font-size: 14px; color: var(--faint); margin-top: 14px; }
 
 /* phones */
-.phones { display: flex; gap: 26px; justify-content: center; align-items: flex-start; padding: 36px 8px 60px; overflow-x: auto; scroll-snap-type: x mandatory; }
+.phones { display: flex; gap: 26px; justify-content: safe center; align-items: flex-start; padding: 36px 8px 60px; overflow-x: auto; scroll-snap-type: x mandatory; }
 .phone { flex: 0 0 auto; width: 250px; border-radius: 40px; padding: 9px; background: #1d1d1f; box-shadow: 0 30px 60px -20px rgba(40, 30, 10, .35); scroll-snap-align: center; }
 .phone img { border-radius: 32px; }
 .phone:nth-child(2) { transform: translateY(28px); }
