@@ -18,6 +18,9 @@ All notable changes to this project are documented here. The format follows
 - **Widgets**: Today, Reminders (complete from the home screen), Pinned Notes and Capture.
 - Today, Reminders and Timeline tiles on the Folders screen; reminders are included in backups.
 
+### Changed
+- Back and forward navigation rebuilt to match iOS: the page slides away while the one beneath slides back out of a dim, on fixed-length curves that a back swipe can scrub, with no shrinking card. Each screen now has its own Liquid Glass backdrop, so glass controls no longer blur (and ghost) the other page during a transition, and animating the dim never redraws the page.
+
 ### Privacy
 - All of the above runs on the phone. No note content is sent to any server or AI service; the web clipper fetches only the page you share.
 
