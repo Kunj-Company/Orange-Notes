@@ -112,6 +112,8 @@ internal fun AttachmentViewer(items: List<AttachmentEntity>, startId: String, on
     var chrome by remember { mutableStateOf(true) }
     var menu by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
+    var showingText by remember { mutableStateOf(false) } // OCR text (features/capture)
+    val ocrContext = LocalContext.current
     val actions = rememberAttachmentActions(current)
 
     FullScreenDialog(onDismiss) {
@@ -148,6 +150,10 @@ internal fun AttachmentViewer(items: List<AttachmentEntity>, startId: String, on
                         entries += IosMenuItem("Copy", Icons.Rounded.ContentCopy) { actions.copy(current) }
                         entries += IosMenuItem(actions.saveLabel(current), Icons.Rounded.SaveAlt) { actions.save(current) }
                         if (current.kind == AttachmentKind.AUDIO && !current.extra.transcript.isNullOrBlank()) entries += IosMenuItem("Copy Transcript", Icons.Rounded.Subject) { actions.copyTranscript(current) }
+                        current.extra.ocrText?.takeIf { it.isNotBlank() }?.let { ocr ->
+                            entries += IosMenuItem("Show Text", Icons.Rounded.Subject) { showingText = true }
+                            entries += IosMenuItem("Copy Text", Icons.Rounded.ContentCopy) { AttachmentFiles.copyText(ocrContext, ocr); AttachmentFiles.toast(ocrContext, "Text copied") }
+                        }
                         if (canRename(current)) entries += IosMenuItem("Rename", Icons.Rounded.Edit) { renaming = true }
                         IosMenu(menu, { menu = false }, entries, alignment = Alignment.TopEnd, offset = androidx.compose.ui.unit.IntOffset(0, 130), origin = TransformOrigin(0.9f, 0f))
                     }
@@ -163,6 +169,7 @@ internal fun AttachmentViewer(items: List<AttachmentEntity>, startId: String, on
             }
         }
         if (renaming) RenameAlert(current) { renaming = false }
+        if (showingText) current.extra.ocrText?.let { company.kunj.orangenotes.features.capture.RecognizedTextSheet(it) { showingText = false } }
     }
 }
 

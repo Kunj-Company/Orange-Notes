@@ -12,6 +12,10 @@ object SystemFolders {
     const val NOTES = "system-notes"
     /** Quick Notes folder. Always exists. */
     const val QUICK_NOTES = "system-quick-notes"
+    /** Daily Notes folder (one note per day, see features/capture DailyNotes). Seeded with the others. */
+    const val DAILY = "system-daily-notes"
+    /** System folders cannot be renamed, moved or deleted. */
+    val ALL = setOf(NOTES, QUICK_NOTES, DAILY)
 }
 
 @Entity(tableName = "folders", indices = [Index("parentId")])

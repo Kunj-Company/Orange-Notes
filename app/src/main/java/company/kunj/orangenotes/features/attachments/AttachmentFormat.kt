@@ -24,6 +24,8 @@ data class AttachmentExtra(
     val waveform: List<Int>? = null,
     /** Drawings: editable strokes. */
     val drawing: DrawingData? = null,
+    /** Images / scans: on-device OCR text (features/capture OcrIndexer). "" = processed, no text found; null = not yet. */
+    val ocrText: String? = null,
 ) {
     fun encode(): String = json.encodeToString(serializer(), this)
 

@@ -19,11 +19,11 @@ class QuickNoteTileService : TileService() {
 
     override fun onClick() {
         super.onClick()
-        if (isLocked) unlockAndRun { launch() } else launch()
+        // Locked: open the lock-screen composer (features/capture) — it only allows writing a new Quick Note.
+        if (isLocked) launch(company.kunj.orangenotes.features.capture.QuickNoteActivity.intent(this)) else launch()
     }
 
-    private fun launch() {
-        val intent = NoteLauncher.actionIntent(this, LaunchAction.QUICK_NOTE)
+    private fun launch(intent: android.content.Intent = NoteLauncher.actionIntent(this, LaunchAction.QUICK_NOTE)) {
         if (Build.VERSION.SDK_INT >= 34) {
             startActivityAndCollapse(PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
         } else {

@@ -45,7 +45,7 @@ object PassthroughCrypto : NoteCrypto {
 
 data class FolderNode(val folder: FolderEntity, val depth: Int, val noteCount: Int, val hasChildren: Boolean) {
     val isSmart get() = folder.smartFilterJson != null
-    val isSystem get() = folder.id == SystemFolders.NOTES || folder.id == SystemFolders.QUICK_NOTES
+    val isSystem get() = folder.id in SystemFolders.ALL
 }
 
 data class TagInfo(val name: String, val noteCount: Int)
@@ -80,6 +80,7 @@ class NotesRepository(
         val t = now()
         if (folders.get(SystemFolders.NOTES) == null) folders.upsert(FolderEntity(SystemFolders.NOTES, "Notes", sortIndex = -2, createdAt = t, updatedAt = t))
         if (folders.get(SystemFolders.QUICK_NOTES) == null) folders.upsert(FolderEntity(SystemFolders.QUICK_NOTES, "Quick Notes", sortIndex = -1, createdAt = t, updatedAt = t))
+        if (folders.get(SystemFolders.DAILY) == null) folders.upsert(FolderEntity(SystemFolders.DAILY, "Daily Notes", sortIndex = 0, createdAt = t, updatedAt = t))
         purgeExpired()
     }
 
@@ -117,7 +118,7 @@ class NotesRepository(
 
     suspend fun renameFolder(id: String, name: String) {
         val f = folders.get(id) ?: return
-        if (id == SystemFolders.NOTES || id == SystemFolders.QUICK_NOTES) return
+        if (id in SystemFolders.ALL) return
         folders.upsert(f.copy(name = name.trim().ifEmpty { f.name }, updatedAt = now()))
     }
 
@@ -129,7 +130,7 @@ class NotesRepository(
     /** Moves a folder under [newParentId] (null = top level). Refuses cycles and system folders. */
     suspend fun moveFolder(id: String, newParentId: String?): Boolean {
         val f = folders.get(id) ?: return false
-        if (id == SystemFolders.NOTES || id == SystemFolders.QUICK_NOTES || newParentId == id) return false
+        if (id in SystemFolders.ALL || newParentId == id) return false
         if (newParentId != null && newParentId in descendantIds(id)) return false
         folders.upsert(f.copy(parentId = newParentId, updatedAt = now()))
         return true
@@ -141,7 +142,7 @@ class NotesRepository(
 
     /** Deletes a folder and its subfolders; their notes go to Recently Deleted (as on iOS). */
     suspend fun deleteFolder(id: String) {
-        if (id == SystemFolders.NOTES || id == SystemFolders.QUICK_NOTES) return
+        if (id in SystemFolders.ALL) return
         db.withTransaction {
             val ids = descendantIds(id) + id
             val t = now()
