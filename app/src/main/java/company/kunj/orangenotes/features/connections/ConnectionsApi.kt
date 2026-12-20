@@ -4,11 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import company.kunj.orangenotes.nav.Navigator
 
-/** CONTRACT for backlinks and related notes. Signatures frozen; bodies are stubs until the feature lands. */
+/** CONTRACT for backlinks and related notes. Signatures frozen. Extra entry points live in Connections.kt. */
 object NoteConnections {
     /** Called from OrangeNotesApp.onCreate: registers the link-index NoteChangeListener and backfills the index. */
-    fun install() {}
+    fun install() = ConnectionsEngine.install()
 }
 
-/** Shown at the end of a note in the editor: "Linked from" (backlinks + mentions) and "Related Notes". STUB. */
-@Composable fun NoteConnectionsFooter(noteId: String, nav: Navigator, modifier: Modifier = Modifier) {}
+/** Shown at the end of a note in the editor: "Linked From", "Mentioned In" and "Related Notes". */
+@Composable fun NoteConnectionsFooter(noteId: String, nav: Navigator, modifier: Modifier = Modifier) =
+    ConnectionsFooterImpl(noteId, nav, modifier)
