@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orange Notes — calm, private notes for Android</title>
+  <meta name="description" content="Orange Notes is a free, open-source notes app for Android in the spirit of Apple Notes: folders, checklists, tables, scanning, drawing, locked notes and widgets. Your notes never leave your phone.">
+  <meta name="theme-color" content="#ff8d28">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon.svg">
+  <meta property="og:title" content="Orange Notes">
+  <meta property="og:description" content="Calm, private notes for Android. Free and open source.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/editor.webp">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="nav">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="assets/icon.svg" alt="">Orange Notes</a>
+      <div class="spacer"></div>
+      <a class="link opt" href="#features">Features</a>
+      <a class="link opt" href="#privacy">Privacy</a>
+      <a class="link" href="https://github.com/Kunj-Company/Orange-Notes">GitHub</a>
+    </div>
+  </nav>
+
+  <header class="hero wrap">
+    <img class="icon" src="assets/icon.svg" alt="Orange Notes app icon">
+    <div class="seal" title="橙 — daidai, bitter orange">橙</div>
+    <h1>Notes that feel <span>calm</span>.</h1>
+    <p class="lede">Orange Notes brings the simplicity of Apple Notes to Android: folders, checklists, tables, scanning and drawing in a quiet, fast app that keeps everything on your phone.</p>
+    <div class="buttons">
+      <a class="btn primary" href="https://github.com/Kunj-Company/Orange-Notes/releases/latest">Download for Android</a>
+      <a class="btn ghost" href="https://github.com/Kunj-Company/Orange-Notes">View source on GitHub</a>
+    </div>
+    <p class="small">Free · Open source (MIT) · Android 8.0 and later · No account needed</p>
+
+    <div class="phones" aria-label="Screenshots">
+      <div class="phone"><img src="assets/list.webp" alt="Notes list with pinned notes, grouped by date" width="540" height="1170" loading="lazy"></div>
+      <div class="phone"><img src="assets/editor.webp" alt="A note with headings, a checklist, a table and highlights" width="540" height="1170"></div>
+      <div class="phone"><img src="assets/editor-dark.webp" alt="The same note in dark mode" width="540" height="1170" loading="lazy"></div>
+      <div class="phone"><img src="assets/about.webp" alt="The About page with credits and release notes" width="540" height="1170" loading="lazy"></div>
+    </div>
+  </header>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="eyebrow">Everything you reach for</div>
+      <h2>A notebook that stays out of your way.</h2>
+      <p class="sub">The features people love about Apple Notes, rebuilt natively for Android with Kotlin and Jetpack Compose.</p>
+      <div class="grid">
+        <div class="card"><div class="dot">▦</div><h3>Folders &amp; Smart Folders</h3><p>Nest folders, tag with #hashtags, and build Smart Folders from tags, dates, checklists or attachments.</p></div>
+        <div class="card"><div class="dot">Aa</div><h3>A real editor</h3><p>Titles, headings, monospace, bold to strikethrough, five highlight colours, lists, quotes and collapsible sections.</p></div>
+        <div class="card"><div class="dot">✓</div><h3>Checklists &amp; tables</h3><p>Tick items off and sort them to the bottom. Add tables, divider lines and quick math results.</p></div>
+        <div class="card"><div class="dot">⌁</div><h3>Scan, snap, record</h3><p>Scan documents, add photos and videos, record audio with on-device transcription, attach any file.</p></div>
+        <div class="card"><div class="dot">✎</div><h3>Draw</h3><p>Pen, marker, pencil, eraser, lasso and ruler, with pressure for stylus and finger.</p></div>
+        <div class="card"><div class="dot">🔒</div><h3>Locked notes</h3><p>Lock any note with your fingerprint, face or a custom password. Locked content is encrypted on the device.</p></div>
+        <div class="card"><div class="dot">▤</div><h3>Widgets &amp; shortcuts</h3><p>Folder, note and quick-capture widgets, launcher shortcuts, a Quick Settings tile and a share target.</p></div>
+        <div class="card"><div class="dot">⇅</div><h3>Backup &amp; export</h3><p>One-file backup of everything, plus Markdown, PDF and print export. Your notes are never locked in.</p></div>
+        <div class="card"><div class="dot">◐</div><h3>Smooth on 120 Hz</h3><p>Spring-based motion, a cascading back gesture and Liquid Glass-style controls, in light and dark.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap split">
+      <div class="shot"><img src="assets/widgets.webp" alt="Folder, note and quick note widgets" width="1400" height="738" loading="lazy"></div>
+      <div>
+        <div class="eyebrow">On your home screen</div>
+        <h2>Glanceable, one tap away.</h2>
+        <p class="sub">Widgets show your latest notes, a pinned checklist, or quick ways to start a note, a checklist, a photo or a scan. They follow light and dark mode and preview live in the widget picker.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="privacy" class="privacy">
+    <div class="wrap">
+      <div class="eyebrow">Privacy</div>
+      <p class="big-quote">Your notes <em>never leave your phone</em>. No account, no analytics, no ads, and no cloud AI reading your notes.</p>
+      <ul class="checks">
+        <li>Everything is stored locally. Transcription and text recognition run on the device.</li>
+        <li>Locked notes are encrypted with a key kept in Android's secure hardware keystore.</li>
+        <li>Backups are a file you control. Locked notes inside them are encrypted with your password.</li>
+        <li>The code is open, so anyone can check these promises. <a href="privacy.html">Read the privacy policy</a>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap split">
+      <div>
+        <div class="eyebrow">Built in the open</div>
+        <h2>Open source, MIT licensed.</h2>
+        <p class="sub">Orange Notes is made by Abhiram at Kunj.company, a small studio making simple tools for a simpler life. Issues, ideas and pull requests are welcome.</p>
+        <div class="buttons" style="justify-content:flex-start">
+          <a class="btn ghost" href="https://github.com/Kunj-Company/Orange-Notes/issues/new/choose">Report a bug or suggest an idea</a>
+          <a class="btn ghost" href="https://github.com/Kunj-Company/Orange-Notes/blob/main/CONTRIBUTING.md">Contribute</a>
+        </div>
+      </div>
+      <pre><code>git clone https://github.com/Kunj-Company/Orange-Notes.git
+cd Orange-Notes
+./gradlew :app:assembleDebug
+# app/build/outputs/apk/debug/app-debug.apk</code></pre>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2026 Abhiram · <a href="https://github.com/Kunj-Company">Kunj.company</a></span>
+      <span class="spacer"></span>
+      <a href="privacy.html">Privacy</a>
+      <a href="https://github.com/Kunj-Company/Orange-Notes/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/twilighty-abhi">@twilighty-abhi</a>
+      <a href="https://x.com/TwilightyAbhi">X</a>
+    </div>
+  </footer>
+</body>
+</html>
