@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -48,12 +49,37 @@ fun QuickTiles(nav: Navigator, modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     val due by remember { observeDueCount() }.collectAsState(0)
     val day = remember { LocalDate.now() }
-    Row(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Tile(Icons.Rounded.CalendarToday, c.accent, "Today", day.format(DateTimeFormatter.ofPattern("d MMM")), null, Modifier.weight(1f)) {
-            scope.launch { nav.openNote(DailyNotes.todayNoteId(), true) }
+    val openToday: () -> Unit = { scope.launch { nav.openNote(DailyNotes.todayNoteId(), true) } }
+    val today = day.format(DateTimeFormatter.ofPattern("d MMM"))
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        if (maxWidth >= 330.dp) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Tile(Icons.Rounded.CalendarToday, c.accent, "Today", today, null, Modifier.weight(1f), openToday)
+                Tile(Icons.Rounded.Alarm, c.red, "Reminders", null, due.takeIf { it > 0 }, Modifier.weight(1f)) { nav.openReminders() }
+                Tile(Icons.Rounded.Timeline, c.blue, "Timeline", null, null, Modifier.weight(1f)) { nav.openTimeline() }
+            }
+        } else {
+            // Narrow (tablet sidebar): compact rows, like the smart lists in an iPad sidebar.
+            company.kunj.orangenotes.core.ui.GroupedCard(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                CompactRow(Icons.Rounded.CalendarToday, c.accent, "Today", today, openToday)
+                company.kunj.orangenotes.core.ui.RowSeparator(56.dp)
+                CompactRow(Icons.Rounded.Alarm, c.red, "Reminders", due.takeIf { it > 0 }?.toString()) { nav.openReminders() }
+                company.kunj.orangenotes.core.ui.RowSeparator(56.dp)
+                CompactRow(Icons.Rounded.Timeline, c.blue, "Timeline", null) { nav.openTimeline() }
+            }
         }
-        Tile(Icons.Rounded.Alarm, c.red, "Reminders", null, due.takeIf { it > 0 }, Modifier.weight(1f)) { nav.openReminders() }
-        Tile(Icons.Rounded.Timeline, c.blue, "Timeline", null, null, Modifier.weight(1f)) { nav.openTimeline() }
+    }
+}
+
+@Composable
+private fun CompactRow(icon: ImageVector, tint: Color, title: String, trailing: String?, onClick: () -> Unit) {
+    val c = OrangeTheme.colors
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(28.dp).clip(CircleShape).background(tint), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(16.dp))
+        }
+        Text(title, style = OrangeType.body, color = c.label, maxLines = 1, modifier = Modifier.padding(start = 12.dp).weight(1f))
+        if (trailing != null) Text(trailing, style = OrangeType.body, color = c.secondaryLabel, maxLines = 1)
     }
 }
 
