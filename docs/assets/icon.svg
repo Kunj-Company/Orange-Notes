@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="512" height="512" role="img" aria-label="Orange Notes icon">
+  <defs>
+    <clipPath id="r"><rect x="18" y="18" width="72" height="72" rx="16.1"/></clipPath>
+    <linearGradient id="paper" x1="0" y1="40" x2="0" y2="108" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FDFBF6"/><stop offset="1" stop-color="#F3EEE3"/></linearGradient>
+    <linearGradient id="band" x1="0" y1="0" x2="0" y2="43" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFB04A"/><stop offset="1" stop-color="#FF8320"/></linearGradient>
+    <linearGradient id="shade" x1="0" y1="43" x2="0" y2="46" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#000" stop-opacity=".15"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="108" height="108" fill="url(#paper)"/>
+    <rect width="108" height="43" fill="url(#band)"/>
+    <rect y="43" width="108" height="3" fill="url(#shade)"/>
+    <g fill="#D9D0BD"><circle cx="22" cy="49.5" r="1.3"/><circle cx="30" cy="49.5" r="1.3"/><circle cx="38" cy="49.5" r="1.3"/><circle cx="46" cy="49.5" r="1.3"/><circle cx="54" cy="49.5" r="1.3"/><circle cx="62" cy="49.5" r="1.3"/><circle cx="70" cy="49.5" r="1.3"/><circle cx="78" cy="49.5" r="1.3"/><circle cx="86" cy="49.5" r="1.3"/></g>
+    <path d="M0,61h108M0,71.5h108M0,82h108" stroke="#DCD4C3" stroke-width="1.4"/>
+    <path d="M30,57.5h34" stroke="#FF8320" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M30,68.2h44M30,78.7h27" stroke="#4A4640" stroke-opacity=".55" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+</svg>
