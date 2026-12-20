@@ -22,7 +22,7 @@
   <a href="https://kunj-company.github.io/Orange-Notes/privacy.html">Privacy</a>
 </p>
 
-<p align="center"><img src="docs/assets/screens.png" alt="Folders, notes list and a rich note in light and dark mode"></p>
+<p align="center"><img src="docs/assets/screens.png" alt="Notes list, a rich note in light and dark mode, and the About page"></p>
 
 ## Features
 
