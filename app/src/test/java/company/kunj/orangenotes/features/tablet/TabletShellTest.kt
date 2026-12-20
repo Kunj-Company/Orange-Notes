@@ -1,5 +1,6 @@
 package company.kunj.orangenotes.features.tablet
 
+import androidx.compose.ui.test.performScrollToNode
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.input.key.Key
@@ -169,6 +170,10 @@ class TabletShellTest {
         rule.setContent { OrangeTheme(ThemeMode.LIGHT) { AppNav() } }
         waitFor("Folders")
         assertTrue(rule.onAllNodesWithTag("tablet-shell").fetchSemanticsNodes().isEmpty())
+        // Folder rows load asynchronously and may sit below the quick tiles on a short phone screen.
+        rule.waitUntil(10_000) {
+            runCatching<Unit> { rule.onNode(androidx.compose.ui.test.hasScrollAction()).performScrollToNode(androidx.compose.ui.test.hasText("Work")) }.isSuccess
+        }
         rule.onAllNodesWithText("Work").onFirst().performClick()
         waitFor("Standup notes")
         // The list was pushed: it has a Back button and the folders screen is gone.
