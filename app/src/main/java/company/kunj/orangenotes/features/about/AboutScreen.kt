@@ -87,9 +87,16 @@ object Changelog {
 
     val releases = listOf(
         Release(
+            "0.3.1", "21 Dec 2026", "Back, the iOS way",
+            listOf(
+                "Going back slides the page off to the right, like iOS, instead of shrinking it into a card",
+                "The back swipe follows your finger",
+                "No more ghosting under glass buttons during transitions",
+            ),
+        ),
+        Release(
             "0.3.0", "21 Dec 2026", "A memory for everything",
             listOf(
-                "Smoother back: iOS-style slide that follows your back swipe, no ghosting under glass buttons",
                 "Tablet view: sidebar, list and note side by side, with a full-screen editor",
                 "Reminders tab with natural-language entry and reminders found in your notes",
                 "Version history with a word-level Show Changes view and restore",
