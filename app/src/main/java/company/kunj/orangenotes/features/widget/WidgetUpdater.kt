@@ -1,6 +1,9 @@
 package company.kunj.orangenotes.features.widget
 
 import android.content.Context
+import android.os.Build
+import androidx.core.content.pm.PackageInfoCompat
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.updateAll
 import company.kunj.orangenotes.core.AppGraph
 import company.kunj.orangenotes.core.data.NoteFilter
@@ -11,9 +14,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
-/** Keeps home-screen widgets in step with the notes database. */
+/** Keeps home-screen widgets, and their previews in the widget picker, in step with the notes database. */
 object WidgetUpdater {
     private var observer: Job? = null
+    /** The system rate-limits preview updates, so refresh them at most this often (and on every new app version). */
+    private const val PREVIEW_INTERVAL_MS = 2 * 60 * 60 * 1000L
 
     /** Re-renders every Orange Notes widget. Cheap when none is placed. */
     fun notifyChanged(context: Context) {
@@ -25,18 +30,42 @@ object WidgetUpdater {
         }
     }
 
+    /**
+     * Publishes generated ("live") previews for the widget picker on Android 15+. Earlier versions use the static
+     * previewLayout declared in each widget's provider XML.
+     */
+    fun publishPreviews(context: Context, force: Boolean = false) {
+        if (Build.VERSION.SDK_INT < 35) return
+        val app = context.applicationContext
+        val prefs = app.getSharedPreferences("widget_previews", Context.MODE_PRIVATE)
+        val version = runCatching { PackageInfoCompat.getLongVersionCode(app.packageManager.getPackageInfo(app.packageName, 0)) }.getOrDefault(0L)
+        val now = System.currentTimeMillis()
+        val due = force || prefs.getLong("version", -1L) != version || now - prefs.getLong("last", 0L) >= PREVIEW_INTERVAL_MS
+        if (!due) return
+        prefs.edit().putLong("version", version).putLong("last", now).apply()
+        AppGraph.appScope.launch {
+            val manager = GlanceAppWidgetManager(app)
+            runCatching { manager.setWidgetPreviews(FolderWidgetReceiver::class) }
+            runCatching { manager.setWidgetPreviews(NoteWidgetReceiver::class) }
+            runCatching { manager.setWidgetPreviews(QuickActionsWidgetReceiver::class) }
+        }
+    }
+
     /** Call once from Application.onCreate after AppGraph.init: refreshes widgets (debounced) whenever notes or folders change. */
     fun start(context: Context) {
         if (!AppGraph.isInitialised) return
         val app = context.applicationContext
         observer?.cancel()
         observer = AppGraph.appScope.launch {
+            delay(3000) // let the app finish starting before rendering previews
+            publishPreviews(app)
             combine(AppGraph.repo.observeNotes(NoteFilter.All), AppGraph.repo.observeFolders()) { notes, folders ->
                 // Only what widgets display: ignore revisions that do not change it.
-                notes.map { listOf(it.id, it.title, it.snippet, it.updatedAt, it.locked, it.pinned, it.folderId) } to folders.map { it.id to it.name }
+                notes.map { listOf(it.id, it.title, it.snippet, it.updatedAt, it.locked, it.pinned, it.folderId, it.thumbnailAttachmentId) } to folders.map { it.id to it.name }
             }.drop(1).collectLatest {
                 delay(1500) // typing saves often; one refresh after things settle
                 notifyChanged(app)
+                publishPreviews(app)
             }
         }
     }

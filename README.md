@@ -6,7 +6,7 @@ Package `company.kunj.orangenotes`, minSdk 26, compileSdk 37.2.
 ## Build
 ```
 ./gradlew :app:assembleDebug        # APK in app/build/outputs/apk/debug/
-./gradlew :app:testDebugUnitTest    # 211 JVM/Robolectric tests
+./gradlew :app:testDebugUnitTest    # 220 JVM/Robolectric tests
 ```
 Needs JDK 17+ and Android SDK platform 37.2. Toolchain: Gradle 9.9.4, AGP 9.5.3, Kotlin 2.5.0, Compose BOM 2026.12.00.
 
@@ -17,7 +17,10 @@ Needs JDK 17+ and Android SDK platform 37.2. Toolchain: Gradle 9.9.4, AGP 9.5.3,
 - **Attachments**: photos/videos, camera, document scanner (ML Kit), audio recording with best-effort transcription, files, scan text, drawing canvas (androidx.ink: pen, marker, pencil, eraser, lasso, ruler), attachments browser, viewers.
 - **Locking**: biometrics / device credential or a custom password; locked content encrypted with an Android Keystore AES-256-GCM key.
 - **Export**: share, Markdown (zip with attachments), PDF, print, Copy as Markdown.
-- **System**: Glance widgets (Folder, Note, Quick Note), launcher shortcuts, Quick Settings tile, share target, "Add to Orange Notes" text action, default-notes-app intent.
+- **Backup & restore**: whole-app .zip (notes, folders, attachments, settings); import as Add or Replace All; locked notes travel encrypted with a backup password (PBKDF2 + AES-GCM).
+- **Motion**: spring-based iOS push/pop with dim, edge shadow and a cascading back; predictive back; opening animation; high frame-rate hints for 120 Hz screens.
+- **About**: links, credits and release notes (`features/about/AboutScreen.kt` — edit `AboutInfo` / `Changelog`).
+- **System**: Glance widgets (Folder, Note, Quick Note) with live previews in the widget picker, launcher shortcuts, Quick Settings tile, share target, "Add to Orange Notes" text action, default-notes-app intent.
 
 ## Not built
 Cloud sync, web access, sharing/collaboration, mentions and Apple Intelligence features. The schema is sync-ready (UUID ids, revisions, tombstones).

@@ -4,4 +4,10 @@
     <color name="app_background">#FFF2F2F7</color>
     <color name="accent">#FFFF8D28</color>
     <color name="shortcut_background">#FFFFF4E8</color>
+    <!-- widgets (day) -->
+    <color name="widget_paper">#FFFFFFFF</color>
+    <color name="widget_label">#FF000000</color>
+    <color name="widget_secondary">#993C3C43</color>
+    <color name="widget_separator">#1F3C3C43</color>
+    <color name="widget_tile">#FFF2F2F7</color>
 </resources>

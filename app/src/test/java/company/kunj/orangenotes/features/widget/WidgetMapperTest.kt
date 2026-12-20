@@ -97,3 +97,24 @@ class WidgetMapperTest {
     }
 
 }
+
+class WidgetLinesTest {
+    @org.junit.Test fun bodyLinesSkipTitleAndKeepStructure() {
+        val doc = company.kunj.orangenotes.core.model.NoteDocument(listOf(
+            company.kunj.orangenotes.core.model.TextBlock(text = "Trip"),
+            company.kunj.orangenotes.core.model.TextBlock(text = "Pack", style = company.kunj.orangenotes.core.model.ParagraphStyle.HEADING),
+            company.kunj.orangenotes.core.model.TextBlock(text = "jacket", list = company.kunj.orangenotes.core.model.ListKind.CHECK, checked = true),
+            company.kunj.orangenotes.core.model.TextBlock(text = "one", list = company.kunj.orangenotes.core.model.ListKind.NUMBER),
+            company.kunj.orangenotes.core.model.TextBlock(text = "two", list = company.kunj.orangenotes.core.model.ListKind.NUMBER),
+            company.kunj.orangenotes.core.model.TextBlock(text = ""),
+            company.kunj.orangenotes.core.model.DividerBlock(),
+        ))
+        val lines = WidgetMapper.bodyLines(doc)
+        org.junit.Assert.assertEquals(
+            listOf(WidgetLineKind.HEADING, WidgetLineKind.CHECK, WidgetLineKind.NUMBER, WidgetLineKind.NUMBER, WidgetLineKind.DIVIDER),
+            lines.map { it.kind },
+        )
+        org.junit.Assert.assertTrue(lines[1].checked)
+        org.junit.Assert.assertEquals(listOf("1.", "2."), lines.filter { it.kind == WidgetLineKind.NUMBER }.map { it.marker })
+    }
+}

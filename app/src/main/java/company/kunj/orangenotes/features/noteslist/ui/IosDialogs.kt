@@ -61,6 +61,8 @@ class PromptSpec(
     val initial: String = "",
     val placeholder: String = "",
     val confirmLabel: String = "Save",
+    /** Masked entry for passwords (value passed through untrimmed). */
+    val password: Boolean = false,
     val onConfirm: (String) -> Unit,
 )
 
@@ -162,7 +164,7 @@ fun IosPrompt(spec: PromptSpec?, onDismiss: () -> Unit) {
         val focus = remember { FocusRequester() }
         LaunchedEffect(s) { runCatching { focus.requestFocus() } }
         val valid = value.text.isNotBlank()
-        fun submit() { if (valid) { onDismiss(); s.onConfirm(value.text.trim()) } }
+        fun submit() { if (valid) { onDismiss(); s.onConfirm(if (s.password) value.text else value.text.trim()) } }
         AlertFrame(progress, onOutside = {}) {
             AlertText(s.title, s.message)
             Spacer(Modifier.height(14.dp))
@@ -171,7 +173,9 @@ fun IosPrompt(spec: PromptSpec?, onDismiss: () -> Unit) {
                 BasicTextField(
                     value, { value = it }, singleLine = true,
                     textStyle = OrangeType.body.copy(color = c.label), cursorBrush = SolidColor(c.accent),
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                    keyboardOptions = if (s.password) KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Password, autoCorrectEnabled = false, imeAction = ImeAction.Done)
+                    else KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                    visualTransformation = if (s.password) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
                     keyboardActions = KeyboardActions(onDone = { submit() }),
                     modifier = Modifier.fillMaxWidth().focusRequester(focus),
                 )

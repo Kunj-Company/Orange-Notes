@@ -13,6 +13,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class EditorRoute(val noteId: String, val autoFocus: Boolean = false)
 
 @Serializable data object SettingsRoute
+@Serializable data object AboutRoute
 @Serializable data object AttachmentsBrowserRoute
 
 /** Full-screen drawing canvas. attachmentId empty = new drawing appended to the note. */
@@ -42,4 +43,5 @@ class Navigator(
     val openSettings: () -> Unit,
     val openAttachmentsBrowser: () -> Unit,
     val openDrawing: (noteId: String, attachmentId: String) -> Unit,
+    val openAbout: () -> Unit = {},
 )

@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.UnfoldMore
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -151,6 +152,19 @@ fun SettingsScreen(nav: Navigator) = OverlayHost {
             Group("Quick Notes") { ToggleRow("Resume Last Quick Note", s.resumeLastQuickNote) { v -> set { it.copy(resumeLastQuickNote = v) } } }
             GroupCaption("Starting a Quick Note reopens your most recent one instead of creating a new note.")
         }
+        item(key = "backup") { company.kunj.orangenotes.features.backup.BackupGroup(dialogs) }
+        item(key = "about-link") {
+            Group(null) {
+                Row(
+                    Modifier.fillMaxWidth().clickable { nav.openAbout() }.heightIn(min = 52.dp).padding(start = 16.dp, end = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("About Orange Notes", style = OrangeType.body, color = c.label, modifier = Modifier.weight(1f))
+                    Icon(androidx.compose.material.icons.Icons.Rounded.ChevronRight, null, tint = c.gray3, modifier = Modifier.size(24.dp))
+                }
+            }
+            GroupCaption("Who made this, links, and what's new in each version.")
+        }
         item(key = "about") { AboutFooter() }
     }
     DialogsHost(dialogs)
@@ -195,14 +209,7 @@ private fun AboutFooter() {
     val context = LocalContext.current
     val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty() }
     Column(Modifier.fillMaxWidth().padding(top = 36.dp, bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)).background(c.accent), contentAlignment = Alignment.Center) {
-            Column(Modifier.width(28.dp)) {
-                repeat(3) { i ->
-                    Box(Modifier.fillMaxWidth(if (i == 2) 0.6f else 1f).height(3.dp).clip(RoundedCornerShape(50)).background(Color.White))
-                    if (i < 2) Spacer(Modifier.height(5.dp))
-                }
-            }
-        }
+        company.kunj.orangenotes.features.about.AppIcon(60.dp)
         Spacer(Modifier.height(12.dp))
         Text("Orange Notes", style = OrangeType.headline, color = c.label)
         if (version.isNotEmpty()) Text("Version $version", style = OrangeType.footnote, color = c.secondaryLabel)

@@ -63,6 +63,7 @@ interface FoldersDao {
 @Dao
 interface AttachmentsDao {
     @Query("SELECT * FROM attachments WHERE id = :id") suspend fun get(id: String): AttachmentEntity?
+    @Query("SELECT * FROM attachments WHERE deleted = 0") suspend fun all(): List<AttachmentEntity>
     @Query("SELECT * FROM attachments WHERE id = :id") fun observe(id: String): Flow<AttachmentEntity?>
     @Query("SELECT * FROM attachments WHERE noteId = :noteId AND deleted = 0") suspend fun forNote(noteId: String): List<AttachmentEntity>
     @Query("SELECT * FROM attachments WHERE noteId = :noteId AND deleted = 0") fun observeForNote(noteId: String): Flow<List<AttachmentEntity>>
