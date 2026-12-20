@@ -52,5 +52,14 @@ features/settings          SettingsScreen(nav)
 - Tests: JVM/Robolectric under `app/src/test/java/...` (see `core/RepositoryTest.kt` for the setup: `@Config(sdk=[35], application = android.app.Application::class)` + `AppGraph.init(ctx, inMemory = true)`).
   Run only your own: `/home/claude/bin/gw :app:testDebugUnitTest --tests "company.kunj.orangenotes.features.<yours>.*"`.
 - There is no emulator. Put real logic (editor operations, parsers, exporters, filters) in pure Kotlin classes and unit-test it.
-- Before finishing: `compileDebugKotlin` and your tests must pass. Commit your work in your worktree with
-  `git -c user.name="Abhiram" -c user.email="abhiramnj@gmail.com" commit` (this exact email, always).
+- Before finishing: `compileDebugKotlin` must show no errors in your files and your tests must pass.
+
+## Shared working tree (IMPORTANT)
+Several contributors edit this SAME directory at the same time, each in their own packages.
+- Do NOT run any git command that changes state (no commit, add, stash, checkout, reset, restore, clean, worktree). The lead commits. `git status`/`git diff` are fine.
+- A compile may fail because of someone else's half-written file. Look only at errors whose path is in YOUR files
+  (`... | grep -E "^e:" | grep -E "features/<yours>"`). If the only errors are in other people's packages, do not touch their
+  code: keep working, or `sleep 120` and retry (up to ~8 times) when you need a full green build to run your tests.
+- Shared files (`AndroidManifest.xml`, `app/build.gradle.kts`, `gradle/libs.versions.toml`, `res/values/*.xml`) are edited live by
+  others too: re-read immediately before each edit, make small append-only edits with the Edit tool, never rewrite the whole file.
+- Never delete or move files you did not create.
