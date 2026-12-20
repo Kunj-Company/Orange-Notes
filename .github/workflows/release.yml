@@ -1,0 +1,71 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to (re)build, e.g. v0.2.0
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      HAS_KEYSTORE: ${{ secrets.ORANGE_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platforms;android-37.2 build-tools;36.0.0 platform-tools"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          version="${TAG#v}"
+          awk -v v="$version" '
+            $0 ~ "^## \\[" v "\\]" {found=1; next}
+            found && /^## \[/ {exit}
+            found {print}
+          ' CHANGELOG.md > release-notes.md
+          [ -s release-notes.md ] || echo "See CHANGELOG.md." > release-notes.md
+
+      - name: Build signed release APK
+        if: env.HAS_KEYSTORE == 'true'
+        env:
+          ORANGE_KEYSTORE_PASSWORD: ${{ secrets.ORANGE_KEYSTORE_PASSWORD }}
+          ORANGE_KEY_ALIAS: ${{ secrets.ORANGE_KEY_ALIAS }}
+          ORANGE_KEY_PASSWORD: ${{ secrets.ORANGE_KEY_PASSWORD }}
+        run: |
+          echo "${{ secrets.ORANGE_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
+          export ORANGE_KEYSTORE_PATH="$RUNNER_TEMP/release.jks"
+          ./gradlew :app:assembleRelease --console=plain
+          cp app/build/outputs/apk/release/app-release.apk "OrangeNotes-${TAG#v}.apk"
+
+      - name: No signing key configured
+        if: env.HAS_KEYSTORE != 'true'
+        run: echo "::warning::ORANGE_KEYSTORE_BASE64 is not set; publishing release notes without an APK. See CONTRIBUTING.md › Releases."
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ env.TAG }}
+          name: Orange Notes ${{ env.TAG }}
+          body_path: release-notes.md
+          files: OrangeNotes-*.apk
+          fail_on_unmatched_files: false

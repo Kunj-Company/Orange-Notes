@@ -16,8 +16,21 @@ android {
         versionName = "0.2.0"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") } // phones + emulators; keeps the APK smaller
     }
+    // Release signing comes from the environment (CI secrets); without it, release builds are unsigned.
+    val keystorePath = System.getenv("ORANGE_KEYSTORE_PATH")
+    signingConfigs {
+        if (keystorePath != null) create("release") {
+            storeFile = file(keystorePath)
+            storePassword = System.getenv("ORANGE_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("ORANGE_KEY_ALIAS")
+            keyPassword = System.getenv("ORANGE_KEY_PASSWORD")
+        }
+    }
     buildTypes {
-        release { isMinifyEnabled = false }
+        release {
+            isMinifyEnabled = false
+            if (keystorePath != null) signingConfig = signingConfigs.getByName("release")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
