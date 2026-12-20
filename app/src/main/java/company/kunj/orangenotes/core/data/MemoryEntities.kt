@@ -73,6 +73,9 @@ interface RemindersDao {
     @Query("SELECT * FROM reminders WHERE noteId = :noteId") suspend fun forNote(noteId: String): List<ReminderEntity>
     @Upsert suspend fun upsert(r: ReminderEntity)
     @Query("DELETE FROM reminders WHERE id = :id") suspend fun deleteHard(id: String)
+    /** Every row including tombstones (backup REPLACE). */
+    @Query("SELECT * FROM reminders") suspend fun allIncludingDeleted(): List<ReminderEntity>
+    @Query("DELETE FROM reminders") suspend fun deleteAllHard()
 }
 
 @Dao
@@ -84,7 +87,14 @@ interface VersionsDao {
     @Upsert suspend fun upsert(v: NoteVersionEntity)
     @Query("DELETE FROM note_versions WHERE id = :id") suspend fun delete(id: String)
     @Query("DELETE FROM note_versions WHERE noteId = :noteId") suspend fun deleteForNote(noteId: String)
+    // --- added by version history / timeline ---
+    @Query("SELECT * FROM note_versions WHERE noteId = :noteId AND encrypted = 0") suspend fun plainForNote(noteId: String): List<NoteVersionEntity>
+    @Query("SELECT id, noteId, createdAt, noteUpdatedAt, reason FROM note_versions WHERE noteId = :noteId ORDER BY createdAt DESC") suspend fun stampsForNote(noteId: String): List<VersionStamp>
+    @Query("SELECT id, noteId, createdAt, noteUpdatedAt, reason FROM note_versions ORDER BY createdAt DESC") fun observeStamps(): Flow<List<VersionStamp>>
 }
+
+/** Content-free projection of [NoteVersionEntity] (pruning, timeline). */
+data class VersionStamp(val id: String, val noteId: String, val createdAt: Long, val noteUpdatedAt: Long, val reason: VersionReason)
 
 enum class LinkKind {
     /** An explicit note link (LINK span "orangenotes://note/<id>", e.g. from ">>" or "[[Title]]"). */
@@ -106,4 +116,17 @@ interface LinksDao {
     @Query("DELETE FROM note_links WHERE sourceId = :noteId") suspend fun deleteOutgoing(noteId: String)
     @Query("DELETE FROM note_links WHERE sourceId = :noteId OR targetId = :noteId") suspend fun deleteForNote(noteId: String)
     @androidx.room.Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE) suspend fun insertAll(links: List<NoteLinkEntity>)
+
+    // ---- added by features/connections ----
+    @Query("SELECT * FROM note_links WHERE targetId = :noteId") suspend fun incoming(noteId: String): List<NoteLinkEntity>
+    @Query("SELECT COUNT(*) FROM note_links") suspend fun count(): Int
+    /** Edges into [noteId] whose source note is not in Recently Deleted (and not the note itself). */
+    @Query("SELECT l.* FROM note_links l JOIN notes n ON n.id = l.sourceId WHERE l.targetId = :noteId AND l.sourceId != :noteId AND n.deletedAt IS NULL")
+    fun observeIncomingActive(noteId: String): Flow<List<NoteLinkEntity>>
+    @Query("SELECT COUNT(DISTINCT l.sourceId) FROM note_links l JOIN notes n ON n.id = l.sourceId WHERE l.targetId = :noteId AND l.sourceId != :noteId AND n.deletedAt IS NULL")
+    fun observeIncomingCount(noteId: String): Flow<Int>
+    @Query("SELECT id FROM notes") suspend fun allNoteIds(): List<String>
+    /** Unlocked notes whose search text contains [escaped] (LIKE pattern body, escaped with '\'). */
+    @Query("SELECT id FROM notes WHERE locked = 0 AND id != :excludeId AND plainText LIKE '%' || :escaped || '%' ESCAPE '\\'")
+    suspend fun idsContaining(escaped: String, excludeId: String): List<String>
 }

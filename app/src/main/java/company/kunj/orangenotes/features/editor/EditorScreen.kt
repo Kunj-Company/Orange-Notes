@@ -133,10 +133,14 @@ import java.util.Locale
 
 /** Note editor (Apple Notes style): block-based rich text over [DocumentEditor]. */
 @Composable
-fun EditorScreen(noteId: String, autoFocus: Boolean, nav: Navigator) {
+fun EditorScreen(
+    noteId: String, autoFocus: Boolean, nav: Navigator,
+    /** Tablet split view (features/tablet): replaces the Back button (e.g. the full-screen toggle). */
+    paneLeading: (@Composable () -> Unit)? = null,
+) {
     key(noteId) {
         val vm: EditorViewModel = viewModel(key = "editor:$noteId") { EditorViewModel(noteId, autoFocus) }
-        EditorContent(vm, nav)
+        EditorContent(vm, nav, paneLeading)
     }
 }
 
@@ -157,7 +161,7 @@ internal fun formatNoteTimestamp(millis: Long, is24Hour: Boolean, locale: Locale
     SimpleDateFormat(if (is24Hour) "d MMMM yyyy 'at' HH:mm" else "d MMMM yyyy 'at' h:mm a", locale).format(Date(millis))
 
 @Composable
-private fun EditorContent(vm: EditorViewModel, nav: Navigator) {
+private fun EditorContent(vm: EditorViewModel, nav: Navigator, paneLeading: (@Composable () -> Unit)? = null) {
     val noteId = vm.noteId
     val repo = AppGraph.repo
     val context = LocalContext.current
@@ -512,7 +516,7 @@ private fun EditorContent(vm: EditorViewModel, nav: Navigator) {
         // ---------- top bar ----------
         if (lockScreen) {
             Row(Modifier.statusBarsPadding().fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
-                GlassIconButton(Icons.Rounded.ArrowBackIosNew, "Back", { nav.back() })
+                if (paneLeading != null) paneLeading() else GlassIconButton(Icons.Rounded.ArrowBackIosNew, "Back", { nav.back() })
                 Spacer(Modifier.weight(1f))
                 GlassIconButton(Icons.Outlined.Lock, "View note", { activity?.let { NoteLock.authenticate(it) { } } })
             }
@@ -526,6 +530,7 @@ private fun EditorContent(vm: EditorViewModel, nav: Navigator) {
                 onShare = { menu = shareMenu() }, onMore = { menu = moreMenu() },
                 onLock = { scope.launch { stopEditing(); vm.flush(); NoteLock.lockNow() } },
                 onDone = { stopEditing() },
+                leading = paneLeading,
             )
         }
 
@@ -559,9 +564,17 @@ private fun EditorContent(vm: EditorViewModel, nav: Navigator) {
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             when {
-                                noteSuggestions != null -> SuggestionBar(Modifier.weight(1f), Icons.Outlined.Edit, noteLabels(noteSuggestions), "Type a note title") { i ->
-                                    val n = noteSuggestions[i]
-                                    vm.edit(focus = true) { completeNoteLink(n.id, n.title.ifBlank { "New Note" }) }
+                                noteSuggestions != null -> {
+                                    // "Create “…”" when no note has exactly the typed title (">>query" / "[[query").
+                                    val create = company.kunj.orangenotes.features.connections.WikiLinks.createCandidate(f.noteQuery.orEmpty(), allNotes.map { it.title })
+                                    SuggestionBar(Modifier.weight(1f), Icons.Outlined.Edit, noteLabels(noteSuggestions) + listOfNotNull(create?.let { "Create “${it.take(40)}”" }), "Type a note title") { i ->
+                                        val n = noteSuggestions.getOrNull(i)
+                                        if (n != null) vm.edit(focus = true) { completeNoteLink(n.id, n.title.ifBlank { "New Note" }) }
+                                        else if (create != null) scope.launch {
+                                            val id = company.kunj.orangenotes.features.connections.resolveOrCreateLinkedNote(create, note.folderId, excludeId = noteId)
+                                            vm.edit(focus = true) { completeNoteLink(id, create) }
+                                        }
+                                    }
                                 }
                                 tagSuggestions != null -> SuggestionBar(Modifier.weight(1f), Icons.Outlined.Tag, tagSuggestions.map { "#$it" }, "") { i -> vm.edit(focus = true) { completeTag(tagSuggestions[i]) } }
                                 else -> EditorToolbar(f, formatOpen, actions, Modifier.weight(1f))

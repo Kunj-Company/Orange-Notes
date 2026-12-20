@@ -12,8 +12,8 @@ android {
         applicationId = "company.kunj.orangenotes"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") } // phones + emulators; keeps the APK smaller
     }
     // Release signing comes from the environment (CI secrets); without it, release builds are unsigned.
@@ -81,6 +81,7 @@ dependencies {
     implementation(libs.mlkit.text.recognition)
     implementation(libs.androidx.exifinterface)
     implementation(libs.reorderable)
+    implementation(libs.jsoup) // web clipper: on-device article extraction (features/capture)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)

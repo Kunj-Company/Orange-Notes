@@ -12,6 +12,15 @@
         <intent><action android:name="android.speech.RecognitionService" /></intent>
     </queries>
     <!-- ===== end attachments ===== -->
+    <!-- ===== capture (features/capture) ===== -->
+    <!-- Only for the web clipper: fetching a page the user explicitly shared and chose "Clip Page" for. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- ===== end capture ===== -->
+    <!-- ===== reminders (features/reminders) ===== -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- ===== end reminders ===== -->
     <application
         android:name=".OrangeNotesApp"
         android:allowBackup="true"
@@ -42,10 +51,7 @@
             android:noHistory="true"
             android:showWhenLocked="true"
             android:theme="@style/Theme.OrangeNotes.Translucent">
-            <intent-filter>
-                <action android:name="android.intent.action.CREATE_NOTE" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
+            <!-- CREATE_NOTE (notes role, lock screen, stylus) moved to features.capture.QuickNoteActivity -->
         </activity>
         <!-- Share target: "save to Orange Notes" for text, links, images and any files. -->
         <activity
@@ -126,6 +132,75 @@
         </receiver>
         <!-- ===== end system integration ===== -->
 
+        <!-- ===== capture (features/capture) ===== -->
+        <!-- Lock-screen Quick Note: notes role / "Note-taking" lock-screen shortcut / stylus (CREATE_NOTE), QS tile, launcher. -->
+        <activity
+            android:name=".features.capture.QuickNoteActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:taskAffinity="company.kunj.orangenotes.locknote"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.OrangeNotes.Translucent"
+            android:windowSoftInputMode="adjustResize|stateVisible">
+            <intent-filter>
+                <action android:name="android.intent.action.CREATE_NOTE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="company.kunj.orangenotes.action.LOCK_SCREEN_NOTE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <!-- One-tap Voice Note (widget, launcher shortcut, long-press on the Quick Note tile). -->
+        <activity
+            android:name=".features.capture.VoiceNoteActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:taskAffinity="company.kunj.orangenotes.voicenote"
+            android:launchMode="singleTask"
+            android:label="@string/voice_note_label"
+            android:theme="@style/Theme.OrangeNotes.Translucent">
+            <intent-filter>
+                <action android:name="company.kunj.orangenotes.action.VOICE_NOTE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+            </intent-filter>
+        </activity>
+        <!-- Opens (creating if needed) today's daily note: "Today" shortcut and widget. -->
+        <activity
+            android:name=".features.capture.TodayActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@style/Theme.OrangeNotes.Translucent">
+            <intent-filter>
+                <action android:name="company.kunj.orangenotes.action.TODAY" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <receiver android:name=".features.widget.TodayWidgetReceiver" android:exported="true" android:label="@string/widget_today_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_today_info" />
+        </receiver>
+        <receiver android:name=".features.widget.RemindersWidgetReceiver" android:exported="true" android:label="@string/widget_reminders_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_reminders_info" />
+        </receiver>
+        <receiver android:name=".features.widget.PinnedNotesWidgetReceiver" android:exported="true" android:label="@string/widget_pinned_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_pinned_info" />
+        </receiver>
+        <receiver android:name=".features.widget.CaptureWidgetReceiver" android:exported="true" android:label="@string/widget_capture_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_capture_info" />
+        </receiver>
+        <!-- ===== end capture ===== -->
+
         <!-- ===== attachments / export: content:// URIs for sharing, camera capture, ACTION_VIEW ===== -->
         <provider
             android:name=".features.attachments.OrangeFileProvider"
@@ -135,5 +210,25 @@
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/orange_attachment_paths" />
         </provider>
         <!-- ===== end attachments / export ===== -->
+
+        <!-- ===== reminders (features/reminders) ===== -->
+        <receiver android:name=".features.reminders.ReminderAlarmReceiver" android:exported="false" />
+        <receiver android:name=".features.reminders.ReminderActionReceiver" android:exported="false" />
+        <receiver android:name=".features.reminders.ReminderBootReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <activity
+            android:name=".features.reminders.SnoozeActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.OrangeNotes.Translucent" />
+        <!-- ===== end reminders ===== -->
     </application>
 </manifest>

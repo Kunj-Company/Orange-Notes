@@ -7,6 +7,10 @@ import company.kunj.orangenotes.core.data.AttachmentEntity
 import company.kunj.orangenotes.core.data.AttachmentKind
 import company.kunj.orangenotes.core.data.FolderEntity
 import company.kunj.orangenotes.core.data.NoteEntity
+import company.kunj.orangenotes.core.data.ReminderEntity
+import company.kunj.orangenotes.core.data.ReminderRepeat
+import company.kunj.orangenotes.core.data.ReminderSource
+import company.kunj.orangenotes.core.data.ReminderState
 import company.kunj.orangenotes.core.data.SystemFolders
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -56,6 +60,7 @@ object BackupManager {
         val kdfIterations: Int = 0,
         /** CHECK_PLAIN encrypted with the backup password, to verify the password before importing. */
         val passwordCheck: String? = null,
+        val reminders: Int = 0,
     )
 
     @Serializable
@@ -89,13 +94,37 @@ object BackupManager {
         val notes: List<BNote> = emptyList(),
         val attachments: List<BAttachment> = emptyList(),
         val settings: AppSettings? = null,
+        /** Reminders (incl. suggestions and dismissed ones, so they are not suggested again). Absent in older backups. */
+        val reminders: List<BReminder> = emptyList(),
     )
 
-    data class ExportResult(val notes: Int, val folders: Int, val attachments: Int, val lockedIncluded: Int, val lockedSkipped: Int)
+    @Serializable
+    data class BReminder(
+        val id: String, val title: String, val notes: String = "", val noteId: String? = null, val blockId: String? = null,
+        val dueAt: Long? = null, val allDay: Boolean = false, val repeat: String = "NONE", val state: String = "ACTIVE",
+        val source: String = "MANUAL", val sourceText: String = "", val detectionKey: String? = null, val flagged: Boolean = false,
+        val priority: Int = 0, val completedAt: Long? = null, val snoozedUntil: Long? = null, val createdAt: Long = 0, val updatedAt: Long = 0,
+    ) {
+        fun toEntity() = ReminderEntity(
+            id, title, notes, noteId, blockId, dueAt, allDay,
+            runCatching { ReminderRepeat.valueOf(repeat) }.getOrDefault(ReminderRepeat.NONE),
+            runCatching { ReminderState.valueOf(state) }.getOrDefault(ReminderState.ACTIVE),
+            runCatching { ReminderSource.valueOf(source) }.getOrDefault(ReminderSource.MANUAL),
+            sourceText, detectionKey, flagged, priority, completedAt, snoozedUntil, createdAt, updatedAt,
+        )
+        companion object {
+            fun of(r: ReminderEntity) = BReminder(
+                r.id, r.title, r.notes, r.noteId, r.blockId, r.dueAt, r.allDay, r.repeat.name, r.state.name, r.source.name,
+                r.sourceText, r.detectionKey, r.flagged, r.priority, r.completedAt, r.snoozedUntil, r.createdAt, r.updatedAt,
+            )
+        }
+    }
+
+    data class ExportResult(val notes: Int, val folders: Int, val attachments: Int, val lockedIncluded: Int, val lockedSkipped: Int, val reminders: Int = 0)
 
     enum class ImportMode { MERGE, REPLACE }
 
-    data class ImportResult(val added: Int, val updated: Int, val unchanged: Int, val lockedSkipped: Int, val folders: Int, val attachments: Int)
+    data class ImportResult(val added: Int, val updated: Int, val unchanged: Int, val lockedSkipped: Int, val folders: Int, val attachments: Int, val reminders: Int = 0)
 
     class BadBackupException(message: String) : Exception(message)
     class WrongPasswordException : Exception("Incorrect backup password")
@@ -114,6 +143,7 @@ object BackupManager {
         val notes = AppGraph.db.notes().all()
         val atts = AppGraph.db.attachments().all()
         val settings = AppGraph.settings.flow.first()
+        val reminders = AppGraph.db.reminders().all().filter { !it.deleted }.map { BReminder.of(it) }
 
         val salt = password?.let { ByteArray(16).also { SecureRandom().nextBytes(it) } }
         val key = if (password != null && salt != null) deriveKey(password, salt, ITERATIONS) else null
@@ -134,13 +164,13 @@ object BackupManager {
 
         val manifest = Manifest(
             appVersion = appVersion, createdAt = System.currentTimeMillis(),
-            notes = bNotes.size, folders = bFolders.size, attachments = bAtts.size, lockedNotes = lockedIncluded,
+            notes = bNotes.size, folders = bFolders.size, attachments = bAtts.size, lockedNotes = lockedIncluded, reminders = reminders.size,
             kdfSalt = salt?.let { b64(it) }, kdfIterations = if (key != null) ITERATIONS else 0,
             passwordCheck = key?.let { encrypt(it, CHECK_PLAIN) },
         )
         ZipOutputStream(out.buffered()).use { zip ->
             zip.putNextEntry(ZipEntry(MANIFEST)); zip.write(json.encodeToString(Manifest.serializer(), manifest).toByteArray()); zip.closeEntry()
-            zip.putNextEntry(ZipEntry(DATA)); zip.write(json.encodeToString(Data.serializer(), Data(bFolders, bNotes, bAtts, settings)).toByteArray()); zip.closeEntry()
+            zip.putNextEntry(ZipEntry(DATA)); zip.write(json.encodeToString(Data.serializer(), Data(bFolders, bNotes, bAtts, settings, reminders)).toByteArray()); zip.closeEntry()
             for (a in bAtts) {
                 val f = File(repo.attachmentsDir, a.fileName)
                 zip.putNextEntry(ZipEntry(ATTACHMENT_DIR + a.fileName).apply { method = ZipEntry.DEFLATED })
@@ -148,7 +178,7 @@ object BackupManager {
                 zip.closeEntry()
             }
         }
-        ExportResult(bNotes.size, bFolders.size, bAtts.size, lockedIncluded, lockedSkipped)
+        ExportResult(bNotes.size, bFolders.size, bAtts.size, lockedIncluded, lockedSkipped, reminders.size)
     }
 
     // ------------------------------------------------------------------ import
@@ -188,6 +218,8 @@ object BackupManager {
             if (mode == ImportMode.REPLACE) {
                 for (n in db.notes().all()) repo.deletePermanently(n.id)
                 for (f in db.folders().all()) if (f.id != SystemFolders.NOTES && f.id != SystemFolders.QUICK_NOTES) db.folders().deleteHard(f.id)
+                for (r in db.reminders().allIncludingDeleted()) company.kunj.orangenotes.features.reminders.ReminderAlarms.cancel(r.id)
+                db.reminders().deleteAllHard()
                 data.settings?.let { s -> AppGraph.settings.update { s.copy(seeded = true) } }
             }
             repo.ensureSeeded()
@@ -252,7 +284,18 @@ object BackupManager {
                 repo.saveDocument(bn.id, doc, touch = false)
                 if (bn.locked) repo.setLocked(bn.id, true)
             }
-            ImportResult(added, updated, unchanged, lockedSkipped, folders, attachments)
+            // Reminders: newer copy wins (MERGE); links to notes that did not come over are dropped.
+            var reminders = 0
+            for (br in data.reminders) {
+                val cur = db.reminders().get(br.id)
+                if (cur != null && cur.updatedAt >= br.updatedAt) continue
+                val linked = br.noteId?.let { db.notes().get(it) } != null
+                val r = (if (linked) br else br.copy(noteId = null, blockId = null)).toEntity()
+                db.reminders().upsert(r)
+                company.kunj.orangenotes.features.reminders.ReminderAlarms.schedule(r)
+                reminders++
+            }
+            ImportResult(added, updated, unchanged, lockedSkipped, folders, attachments, reminders)
         }
     }
 
