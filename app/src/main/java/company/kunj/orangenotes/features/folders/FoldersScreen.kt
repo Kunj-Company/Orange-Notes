@@ -248,6 +248,9 @@ fun FoldersScreen(nav: Navigator) = OverlayHost {
             }
         },
     ) {
+        item(key = "reminders", contentType = "reminders") {
+            company.kunj.orangenotes.features.home.QuickTiles(nav, Modifier.animateItem())
+        }
         item(key = "h:account", contentType = "header") {
             CollapsibleHeader("On My Phone", Modifier.animateItem(), collapsed = accountCollapsed) { accountCollapsed = !accountCollapsed }
         }

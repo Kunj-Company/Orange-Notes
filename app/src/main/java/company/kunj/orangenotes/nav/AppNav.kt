@@ -15,7 +15,10 @@ import company.kunj.orangenotes.features.attachments.DrawingScreen
 import company.kunj.orangenotes.features.editor.EditorScreen
 import company.kunj.orangenotes.features.folders.FoldersScreen
 import company.kunj.orangenotes.features.noteslist.NotesListScreen
+import company.kunj.orangenotes.features.reminders.RemindersScreen
 import company.kunj.orangenotes.features.settings.SettingsScreen
+import company.kunj.orangenotes.features.timeline.TimelineScreen
+import company.kunj.orangenotes.features.versions.VersionHistoryScreen
 
 /** startNoteId: open this note on launch (widget / shortcut / share target). */
 @Composable
@@ -30,6 +33,9 @@ fun AppNav(startNoteId: String? = null, startNoteAutoFocus: Boolean = false) {
             openAttachmentsBrowser = { nav.navigate(AttachmentsBrowserRoute) },
             openDrawing = { n, a -> nav.navigate(DrawingRoute(n, a)) },
             openAbout = { nav.navigate(AboutRoute) { launchSingleTop = true } },
+            openReminders = { nav.navigate(RemindersRoute) { launchSingleTop = true } },
+            openVersionHistory = { id -> nav.navigate(VersionHistoryRoute(id)) { launchSingleTop = true } },
+            openTimeline = { nav.navigate(TimelineRoute) { launchSingleTop = true } },
         )
     }
     NavHost(
@@ -44,6 +50,9 @@ fun AppNav(startNoteId: String? = null, startNoteAutoFocus: Boolean = false) {
         composable<EditorRoute> { e -> val r = e.toRoute<EditorRoute>(); IosScreenFrame { EditorScreen(r.noteId, r.autoFocus, navigator) } }
         composable<SettingsRoute> { IosScreenFrame { SettingsScreen(navigator) } }
         composable<AboutRoute> { IosScreenFrame { AboutScreen(navigator) } }
+        composable<TimelineRoute> { IosScreenFrame { TimelineScreen(navigator) } }
+        composable<RemindersRoute> { IosScreenFrame { RemindersScreen(navigator) } }
+        composable<VersionHistoryRoute> { e -> val r = e.toRoute<VersionHistoryRoute>(); IosScreenFrame { VersionHistoryScreen(r.noteId, navigator) } }
         composable<AttachmentsBrowserRoute> { IosScreenFrame { AttachmentsBrowserScreen(navigator) } }
         composable<DrawingRoute> { e -> val r = e.toRoute<DrawingRoute>(); IosScreenFrame { DrawingScreen(r.noteId, r.attachmentId, navigator) } }
     }

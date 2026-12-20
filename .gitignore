@@ -4,4 +4,3 @@ local.properties
 *.iml
 .idea/
 .kotlin/
-app/schemas/

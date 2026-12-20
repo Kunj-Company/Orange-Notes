@@ -14,6 +14,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object SettingsRoute
 @Serializable data object AboutRoute
+@Serializable data object RemindersRoute
+@Serializable data class VersionHistoryRoute(val noteId: String)
+@Serializable data object TimelineRoute
 @Serializable data object AttachmentsBrowserRoute
 
 /** Full-screen drawing canvas. attachmentId empty = new drawing appended to the note. */
@@ -44,4 +47,7 @@ class Navigator(
     val openAttachmentsBrowser: () -> Unit,
     val openDrawing: (noteId: String, attachmentId: String) -> Unit,
     val openAbout: () -> Unit = {},
+    val openReminders: () -> Unit = {},
+    val openVersionHistory: (noteId: String) -> Unit = {},
+    val openTimeline: () -> Unit = {},
 )
